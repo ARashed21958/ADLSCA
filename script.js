@@ -19,16 +19,19 @@ const METRICS = [
 // "pdf: null" shows "Report coming soon". Add a path such as "reports/ADLSCA_v4.6_Report.pdf" when a rewritten report is ready.
 const TIMELINE = [
   {
-    version: "v5",
-    title: "Next stage: connecting the memory to a language model",
-    tag: "Planned", kind: "planned",
-    summary: "Package v5.0 rebuilds the same bank as one PyTorch module and reproduces the v4.9.3 results exactly. It also adds options for late and sparse labels. The next step, connecting the memory to a language model, is planned and has not been tested.",
+    {
+    version: "Uno v1.0",
+    title: "A memory bank on a language model",
+    tag: "Report",
+    summary: "[Your words.] Uno puts the memory bank on top of Qwen2.5-0.5B. Text becomes a key, the bank sorts keys into slots without labels, and a gate decides whether to answer from the 3 nearest stored facts or leave the question to the plain model.",
     numbers: [
-      "Labels 5 steps late: overall ratio 0.641 (better on 16 of 16 seeds)",
-      "Labels on only 30% of steps: overall ratio 0.667 (better on 16 of 16 seeds)",
-      "Language model connection: not tested yet",
+      "Taught fact, exact wording: 96% (plain model about 2%)",
+      "Taught fact, reworded: 86%",
+      "Taught fact, natural question: 68% (47-82% across seeds)",
+      "Real knowledge unchanged: 90% statements, 80% questions (all 3 seeds)",
+      "Invented facts, one task, 3 held-out seeds (8007-8009)",
     ],
-    pdf: null,
+    pdf: "reports/ADLSCA_Uno_v1.0_Technical_Report.pdf",
   },
   {
     version: "v4.9.3",
@@ -93,20 +96,6 @@ const TIMELINE = [
     summary: "Version 1.0 was my system built fully on my own math. It compared the network's prediction with the true answer, and used that gap as a surprise signal to decide when to save a memory. When an old situation came back, it restored the matching memory. It worked on four tiny curve tasks across ten seeds, even though the test was very small.",
     numbers: ["All tasks improved in all four task orders, across 10 seeds"],
     pdf: "reports/ADLSCA_v1.0_Report.pdf",
-  },
-  {
-    version: "Uno v1.0",
-    title: "A memory bank on a language model",
-    tag: "Report",
-    summary: "[Your words.] Uno puts the memory bank on top of Qwen2.5-0.5B. Text becomes a key, the bank sorts keys into slots without labels, and a gate decides whether to answer from the 3 nearest stored facts or leave the question to the plain model.",
-    numbers: [
-      "Taught fact, exact wording: 96% (plain model about 2%)",
-      "Taught fact, reworded: 86%",
-      "Taught fact, natural question: 68% (47-82% across seeds)",
-      "Real knowledge unchanged: 90% statements, 80% questions (all 3 seeds)",
-      "Invented facts, one task, 3 held-out seeds (8007-8009)",
-    ],
-    pdf: "reports/ADLSCA_Uno_v1.0_Technical_Report.pdf",
   },
 ];
 

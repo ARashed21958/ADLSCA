@@ -1,0 +1,30 @@
+FROZEN SETTINGS for the final run (written 2026-12-06, BEFORE any run on the final seeds)
+Chosen from dev seed 11 only (embed_test, rephrase_test, sweep). No final seed has been used for any choice.
+
+Pipeline: Qwen rephrase (few-shot, greedy, 32 new tokens) -> encode -> bank route (closest slot, your add() rule) -> K nearest stored texts of that slot go into the prompt -> plain Qwen answers. No adapters.
+Bank:      cutoff 1.29, pool_min 5, pool_age 500, pool_max 200, split_max 50, second pass (settle) on
+Retrieval: K = 3 (K=1 and K=5 are reported, not chosen on final data)
+Encoder:   unchanged (embed_test: no variant beat it)
+Final seeds: 8001, 8002, 8003 (fresh; one run each; results are reported as they come, mean and range)
+Script:    final_retrieval.py   (same facts generator as final_test.py)
+If a result is weak it is reported as it is. No setting is changed after seeing a final seed.
+
+==== FREEZE 2 (written 2026-12-07, BEFORE any run on seeds 8004-8006) ====
+Chosen on dev seed 11 only (translator_test, type_test, gate_test, margin_test).
+Script: final_gate.py   Seeds: 8004, 8005, 8006 (fresh, one run each, reported as they come)
+Bank as freeze 1 (cutoff 1.29, pool_min 5, split_max 50, settle on). Questions are stored too, as add() does.
+Types: two, "question" and "other", type keys from the 10+20 handwritten examples in gate_test.py; every stored text carries its type.
+Retrieval: closest slot, K=3 nearest stored texts typed "other" (stored questions skipped).
+Prompt: input typed question -> "Facts:...\n\nQuestion: q\nThe answer, copied word for word from the facts above:"; otherwise "Facts:...\n\nq".
+Gate: per input type. other -> current key; question -> content-tokens-only key (news-centred). Distance to the nearest stored
+      fact must be below the type's threshold, else plain Qwen answers alone. Thresholds are calibrated per seed by the fixed
+      procedure: midpoint giving best balanced accuracy, positives = exact/reworded/question forms of the EVEN-numbered facts,
+      negatives = the 20 handwritten calibration inputs (split by form). All fact scores are on the ODD-numbered facts.
+No rewrite (the rephraser is replaced by the type-picked prompt). No setting changes after seeing a seed.
+
+==== FREEZE 3 (written 2026-12-07, BEFORE any run on seeds 8007-8009) ====
+Chosen on dev seed 11 only (final_gate.py with TYPE_RULE=key / mark_retrieval / mark_all on seed 11).
+Script: final_gate.py with TYPE_RULE=mark_all   Seeds: 8007, 8008, 8009 (fresh, one run each, reported as they come)
+Everything as FREEZE 2, except the type: a text (stored or incoming) is "question" if it ends in "?", otherwise "other".
+This decides retrieval (stored questions skipped), the prompt and the gate key. Gate thresholds calibrated per seed as in FREEZE 2.
+No setting changes after seeing a seed.

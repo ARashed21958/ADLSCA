@@ -202,8 +202,8 @@ function buildTimeline() {
     });
   });
   // Open the final design by default
-  const finalBtn = list.querySelector(".tl-item.final .tl-head");
-  if (finalBtn) finalBtn.click();
+  const firstBtn = list.querySelector(".tl-head");
+  if (firstBtn) firstBtn.click();
 }
 
 buildChart();

@@ -3,8 +3,8 @@
 
 // ---------- Uno held-out results, seeds 8007-8009 (Section 1 of the Uno report) ----------
 const UNO_ARMS = [
-  { name: "Plain Qwen2.5-0.5B", color: "#c9b99a" },
-  { name: "Uno v1.0 (mean of 3 seeds)", color: "#2f5d8a" },
+  { name: "Plain Qwen2.5-0.5B", color: "#a9b4c4" },
+  { name: "Uno v1.0 (mean of 3 seeds)", color: "#24598f" },
 ];
 // v = bar height in percent (null = not measured), t = text shown
 const UNO_METRICS = [
@@ -18,10 +18,10 @@ const UNO_METRICS = [
 
 // ---------- Bank held-out results, seeds 8000-8015 (Section 4 of the v4.9.3 report) ----------
 const ARMS = [
-  { name: "Oracle",              color: "#c9b99a" },
-  { name: "v4.6 snapshots",      color: "#e2d6bd" },
-  { name: "v4.9.2 adapter",      color: "#8f8168" },
-  { name: "Final bank (v4.9.3)", color: "#2f5d8a" },
+  { name: "Oracle",              color: "#a9b4c4" },
+  { name: "v4.6 snapshots",      color: "#cdd4de" },
+  { name: "v4.9.2 adapter",      color: "#6f7c90" },
+  { name: "Final bank (v4.9.3)", color: "#24598f" },
 ];
 const METRICS = [
   { name: "Overall",                       short: "Overall",      values: ["0.834", "0.833", "0.697", "0.638"] },

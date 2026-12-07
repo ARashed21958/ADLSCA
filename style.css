@@ -140,3 +140,36 @@ tbody tr:nth-child(even) td { background: #f7f9fc; }
 pre { background: #0f1b33; color: #e8eefb; border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font: 13.5px/1.55 var(--mono); }
 .filelist { font-family: var(--sans); font-size: 15px; padding-left: 20px; }
 @media (max-width: 720px) { .stats.four { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- lab notebook look ---------- */
+:root { --ink:#26231f; --muted:#6b6358; --navy:#1f2d3d; --accent:#2f5d8a; --line:#d9cfbb; --bg-alt:rgba(236,227,208,0.55);
+  --warn-bg:#fdf0a8; --warn-line:#e4cf6a; --radius:4px; --paper:#fbf7ec; --pen:#b5482f; --hand:"Caveat","Segoe Print","Bradley Hand",cursive; }
+body { background-color: var(--paper); background-image: linear-gradient(rgba(47,93,138,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(47,93,138,0.07) 1px, transparent 1px); background-size: 24px 24px; }
+.topbar { background: rgba(251,247,236,0.95); }
+.hero { background: transparent; color: var(--ink); padding: 60px 0 20px; }
+.hero h1 { font-family: var(--serif); color: var(--navy); }
+.hero .eyebrow { color: var(--pen); }
+.byline { color: var(--muted); }
+.eyebrow { color: var(--pen); }
+.scribble { font: 600 26px var(--hand); color: var(--pen); margin: 14px 0 0; transform: rotate(-1.5deg); transform-origin: left; }
+h2, h2.big, h3 { font-family: var(--serif); }
+#story h2 { font: 600 32px var(--hand); color: var(--pen); }
+.section { padding: 44px 0; }
+.section.alt { border-color: var(--line); border-style: dashed; }
+.card, .stat, .steps li, .tl-head, .ai-note { background: #fffdf7; box-shadow: 2px 3px 0 rgba(60,48,20,0.08); }
+.facts, .note { position: relative; background: var(--warn-bg); border: 0; box-shadow: 3px 5px 12px rgba(60,48,20,0.14); }
+.facts::before, .note::before { content: ""; position: absolute; top: -10px; left: 50%; width: 84px; height: 20px; margin-left: -42px; background: rgba(200,184,140,0.6); transform: rotate(-2deg); }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 28px; }
+.note { padding: 20px 18px 8px; transform: rotate(-1deg); }
+.note:nth-child(2) { transform: rotate(1.2deg); background: #ffe0cc; }
+.note:nth-child(3) { transform: rotate(-0.4deg); background: #dcead3; }
+.note h3 { font: 600 27px var(--hand); }
+.note p { font-size: 15.5px; }
+.stat .num { font-family: var(--serif); }
+th { background: var(--navy); }
+tbody tr:nth-child(even) td { background: #f6f0e0; }
+.tl-version { font-family: var(--mono); }
+.btn { background: #fffdf7; }
+.btn.primary { background: var(--accent); }
+.footer { border-top: 1px dashed var(--line); }
+@media (max-width: 720px) { .notes { grid-template-columns: 1fr; } .topbar nav a { margin-left: 9px; } .brand { font-size: 15px; } }

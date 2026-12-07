@@ -3,8 +3,8 @@
 
 // ---------- Uno held-out results, seeds 8007-8009 (Section 1 of the Uno report) ----------
 const UNO_ARMS = [
-  { name: "Plain Qwen2.5-0.5B", color: "#9aa5b5" },
-  { name: "Uno v1.0 (mean of 3 seeds)", color: "#1f4e8c" },
+  { name: "Plain Qwen2.5-0.5B", color: "#c9b99a" },
+  { name: "Uno v1.0 (mean of 3 seeds)", color: "#2f5d8a" },
 ];
 // v = bar height in percent (null = not measured), t = text shown
 const UNO_METRICS = [
@@ -18,10 +18,10 @@ const UNO_METRICS = [
 
 // ---------- Bank held-out results, seeds 8000-8015 (Section 4 of the v4.9.3 report) ----------
 const ARMS = [
-  { name: "Oracle",              color: "#9aa5b5" },
-  { name: "v4.6 snapshots",      color: "#c3cad4" },
-  { name: "v4.9.2 adapter",      color: "#6f7c90" },
-  { name: "Final bank (v4.9.3)", color: "#1f4e8c" },
+  { name: "Oracle",              color: "#c9b99a" },
+  { name: "v4.6 snapshots",      color: "#e2d6bd" },
+  { name: "v4.9.2 adapter",      color: "#8f8168" },
+  { name: "Final bank (v4.9.3)", color: "#2f5d8a" },
 ];
 const METRICS = [
   { name: "Overall",                       short: "Overall",      values: ["0.834", "0.833", "0.697", "0.638"] },
@@ -64,7 +64,7 @@ const TIMELINE = [
     version: "v4.8 – v4.9.2",
     title: "From saved snapshots to key-value slots",
     tag: "Report",
-    summary: "[Placeholder: a short summary in your own words.] These versions replaced saved network snapshots with key-value memory slots, plus a class prior and a counterfactual gate. Later testing showed the prior and the gate hurt, so they were removed in v4.9.3.",
+    summary: "These versions replaced saved network snapshots with key-value memory slots, plus a class prior and a counterfactual gate. Later testing showed the prior and the gate hurt, so they were removed in v4.9.3.",
     numbers: [
       "v4.9.2 adapter in the v4.9.3 held-out comparison: 0.697 overall, 0.667 after return",
     ],
@@ -74,18 +74,10 @@ const TIMELINE = [
     version: "v4.6",
     title: "Snapshot restoring",
     tag: "Report",
-    summary: "[Placeholder: a short summary in your own words.] v4.6 saved and restored snapshots of the network's top layers when an old situation returned. It recovers quickly after a return, but it forces old weights back into the network.",
+    summary: "v4.6 saved and restored snapshots of the network's top layers when an old situation returned. It recovers quickly after a return, but it forces old weights back into the network.",
     numbers: [
       "v4.6 snapshots in the v4.9.3 held-out comparison: 0.833 overall, 0.411 after return",
     ],
-    pdf: null,
-  },
-  {
-    version: "v1.0 – v4.6",
-    title: "Comprehensive research paper",
-    tag: "Report",
-    summary: "[Placeholder: a short summary in your own words of the paper that covers v1.0 to v4.6.]",
-    numbers: [],
     pdf: null,
   },
   {

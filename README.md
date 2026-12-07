@@ -14,4 +14,4 @@ Uno was tested on invented facts, in one language and one task (fact recall), ov
 
 ## How it was made
 
-The idea, the bank design and the core code are mine. An AI assistant wrote the test scripts and helped format the documentation. I designed the experiments, chose what to test, ran every experiment myself, and decided which versions to keep and which to drop.
+The idea, the bank design and the core code are mine. An AI assistant wrote the test scripts and helped format the documentation. I designed the experiments, chose what to test, ran every experiment myself, and decided which versions to keep and which to drop. An AI assistant also designed the current look of the website and edited some of its text.

@@ -1,6 +1,22 @@
-// ADLSCA site: chart + timeline. Numbers are copied exactly from the ADLSCA v4.9.3 Report (PDF).
+// ADLSCA site. Uno numbers are copied exactly from the Uno v1.0 Technical Report;
+// bank numbers are copied exactly from the ADLSCA v4.9.3 Report.
 
-// ---------- Held-out results, seeds 8000-8015 (Section 4 of the v4.9.3 report) ----------
+// ---------- Uno held-out results, seeds 8007-8009 (Section 1 of the Uno report) ----------
+const UNO_ARMS = [
+  { name: "Plain Qwen2.5-0.5B", color: "#9aa5b5" },
+  { name: "Uno v1.0 (mean of 3 seeds)", color: "#1f4e8c" },
+];
+// v = bar height in percent (null = not measured), t = text shown
+const UNO_METRICS = [
+  { name: "Taught fact, exact wording",              short: "Exact",       values: [{v: 2,  t: "about 2%"}, {v: 96, t: "96%"}], rest: ["97%", "93%", "97%"] },
+  { name: "Taught fact, reworded",                   short: "Reworded",    values: [{v: 1,  t: "about 1%"}, {v: 86, t: "86%"}], rest: ["86%", "79%", "93%"] },
+  { name: "Taught fact, natural question",           short: "Question",    values: [{v: null, t: "not measured"}, {v: 68, t: "68%"}], rest: ["76%", "82%", "47%"] },
+  { name: "Untaught fact, same style (should fail)", short: "Untaught",    values: [{v: 0,  t: "0%"},       {v: 2,  t: "2%"}],  rest: ["4%", "2%", "0%"] },
+  { name: "Real knowledge, statement form (20)",     short: "Real stmt",   values: [{v: 90, t: "90%"},      {v: 90, t: "90%"}], rest: ["90%", "90%", "90%"] },
+  { name: "Real knowledge, question form (10)",      short: "Real quest.", values: [{v: 80, t: "80%"},      {v: 80, t: "80%"}], rest: ["80%", "80%", "80%"] },
+];
+
+// ---------- Bank held-out results, seeds 8000-8015 (Section 4 of the v4.9.3 report) ----------
 const ARMS = [
   { name: "Oracle",              color: "#9aa5b5" },
   { name: "v4.6 snapshots",      color: "#c3cad4" },
@@ -21,7 +37,7 @@ const TIMELINE = [
   {
     version: "Uno v1.0",
     title: "A memory bank on a language model",
-    tag: "Report",
+    tag: "Final system", kind: "final",
     summary: "Uno puts the memory bank on top of a language model, Qwen2.5-0.5B. Text becomes a key, and the bank sorts the keys into slots on its own. A gate then decides: if the question is close to something stored, the model answers from the 3 nearest stored facts. If not, the plain model answers alone, so what it already knows is untouched.",
     numbers: [
       "Taught fact, exact wording: 96% (plain model about 2%)",
@@ -35,7 +51,7 @@ const TIMELINE = [
   {
     version: "v4.9.3",
     title: "Final memory design: the keyed memory bank",
-    tag: "Final design", kind: "final",
+    tag: "Memory bank",
     summary: "A plain keyed memory bank. Each slot stores a key and a copy of the output head. Slots with keys close to the current input get more say in the prediction, and the slots that were used learn a little after the answer is revealed. Every add-on I tried on top of it tied or lost.",
     numbers: [
       "Overall: 0.638 of the baseline (held-out seeds 8000-8015, better on 16 of 16)",
@@ -98,18 +114,19 @@ const TIMELINE = [
   },
 ];
 
-// ---------- Chart ----------
-function buildChart() {
-  const host = document.getElementById("chart");
-  const tip = document.getElementById("tooltip");
-  const card = host.closest(".card");
-  const legend = document.getElementById("legend");
-  const NS = "http://www.w3.org/2000/svg";
 
-  legend.innerHTML = ARMS.map(a => `<span><i style="background:${a.color}"></i>${a.name}</span>`).join("");
+// ---------- Charts ----------
+// cfg: { hostId, tipId, legendId, arms, groups:[{label, aria, bars:[{v, t, label}]}], yMax, ticks, fmtTick, baseline, tipUnit }
+function buildChart(cfg) {
+  const host = document.getElementById(cfg.hostId);
+  const tip = document.getElementById(cfg.tipId);
+  const card = host.closest(".card");
+  const NS = "http://www.w3.org/2000/svg";
+  document.getElementById(cfg.legendId).innerHTML =
+    cfg.arms.map(a => `<span><i style="background:${a.color}"></i>${a.name}</span>`).join("");
 
   const W = 900, H = 340, L = 44, R = 12, T = 16, B = 40;
-  const pw = W - L - R, ph = H - T - B, yMax = 1.6;
+  const pw = W - L - R, ph = H - T - B, yMax = cfg.yMax;
   const y = v => T + ph - (v / yMax) * ph;
 
   const svg = document.createElementNS(NS, "svg");
@@ -122,30 +139,36 @@ function buildChart() {
     return n;
   };
 
-  [0, 0.4, 0.8, 1.2, 1.6].forEach(t => {
+  cfg.ticks.forEach(t => {
     el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: "#e3e8ef" });
-    el("text", { x: L - 8, y: y(t) + 4, "font-size": 12, fill: "#5a6678", "text-anchor": "end" }, t.toFixed(1));
+    el("text", { x: L - 8, y: y(t) + 4, "font-size": 12, fill: "#5a6678", "text-anchor": "end" }, cfg.fmtTick(t));
   });
 
-  const gw = pw / METRICS.length, bw = Math.min(30, (gw * 0.78) / ARMS.length);
+  const n = cfg.arms.length;
+  const gw = pw / cfg.groups.length, bw = Math.min(34, (gw * 0.78) / n);
   const bars = [];
-  METRICS.forEach((m, gi) => {
-    const cx = L + gw * (gi + 0.5), x0 = cx - (bw * ARMS.length) / 2;
-    m.values.forEach((txt, ai) => {
-      const v = parseFloat(txt);
+  cfg.groups.forEach((g, gi) => {
+    const cx = L + gw * (gi + 0.5), x0 = cx - (bw * n) / 2;
+    g.bars.forEach((b, ai) => {
+      if (b.v == null) {
+        el("text", { x: x0 + ai * bw + (bw - 3) / 2, y: y(0) - 6, "font-size": 11, fill: "#8793a5", "text-anchor": "middle" }, "n/a");
+        return;
+      }
       const r = el("rect", {
-        class: "bar", x: x0 + ai * bw, y: y(v), width: bw - 3, height: y(0) - y(v),
-        fill: ARMS[ai].color, rx: 2, tabindex: 0,
-        "aria-label": `${m.name}, ${ARMS[ai].name}: ${txt}`,
+        class: "bar", x: x0 + ai * bw, y: y(b.v), width: bw - 3, height: Math.max(1, y(0) - y(b.v)),
+        fill: cfg.arms[ai].color, rx: 2, tabindex: 0,
+        "aria-label": `${g.aria}, ${cfg.arms[ai].name}: ${b.t}`,
       });
-      r.dataset.metric = m.name; r.dataset.arm = ARMS[ai].name; r.dataset.value = txt;
+      r.dataset.metric = g.aria; r.dataset.arm = cfg.arms[ai].name; r.dataset.value = b.t;
       bars.push(r);
     });
-    el("text", { x: cx, y: H - B + 22, "font-size": 13.5, fill: "#16202c", "text-anchor": "middle" }, m.short);
+    el("text", { x: cx, y: H - B + 22, "font-size": 13.5, fill: "#16202c", "text-anchor": "middle" }, g.label);
   });
 
-  el("line", { x1: L, x2: W - R, y1: y(1), y2: y(1), stroke: "#c0392b", "stroke-dasharray": "5 4", "stroke-width": 1.4 });
-  el("text", { x: W - R, y: y(1) - 6, "font-size": 12, fill: "#c0392b", "text-anchor": "end" }, "baseline = 1.0");
+  if (cfg.baseline != null) {
+    el("line", { x1: L, x2: W - R, y1: y(cfg.baseline), y2: y(cfg.baseline), stroke: "#c0392b", "stroke-dasharray": "5 4", "stroke-width": 1.4 });
+    el("text", { x: W - R, y: y(cfg.baseline) - 6, "font-size": 12, fill: "#c0392b", "text-anchor": "end" }, "baseline = 1.0");
+  }
   el("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: "#8793a5" });
   host.appendChild(svg);
 
@@ -159,7 +182,6 @@ function buildChart() {
     tip.style.top = (rb.top - cb.top - 8) + "px";
   };
   const hide = () => { host.classList.remove("hovering"); bars.forEach(b => b.classList.remove("active")); tip.hidden = true; };
-
   bars.forEach(r => {
     r.addEventListener("mouseenter", () => show(r));
     r.addEventListener("focus", () => show(r));
@@ -167,8 +189,23 @@ function buildChart() {
   });
   svg.addEventListener("mouseleave", hide);
   document.addEventListener("click", hide);
+}
 
-  // Table version of the same numbers
+function buildCharts() {
+  buildChart({
+    hostId: "chart-uno", tipId: "tip-uno", legendId: "legend-uno", arms: UNO_ARMS,
+    groups: UNO_METRICS.map(m => ({ label: m.short, aria: m.name, bars: m.values })),
+    yMax: 100, ticks: [0, 25, 50, 75, 100], fmtTick: t => t + "%", baseline: null,
+  });
+  document.getElementById("table-uno").innerHTML = UNO_METRICS.map(m =>
+    `<tr><td>${m.name}</td><td>${m.values[0].t}</td><td><strong>${m.values[1].t}</strong></td>${m.rest.map(v => `<td>${v}</td>`).join("")}</tr>`
+  ).join("");
+
+  buildChart({
+    hostId: "chart", tipId: "tooltip", legendId: "legend", arms: ARMS,
+    groups: METRICS.map(m => ({ label: m.short, aria: m.name, bars: m.values.map(t => ({ v: parseFloat(t), t })) })),
+    yMax: 1.6, ticks: [0, 0.4, 0.8, 1.2, 1.6], fmtTick: t => t.toFixed(1), baseline: 1.0,
+  });
   document.getElementById("heldout-table").innerHTML = METRICS.map(m =>
     `<tr><td>${m.name}</td>${m.values.map((v, i) => `<td>${i === 3 ? `<strong>${v}</strong>` : v}</td>`).join("")}</tr>`
   ).join("");
@@ -200,10 +237,10 @@ function buildTimeline() {
       btn.setAttribute("aria-expanded", open);
     });
   });
-  // Open the newest entry by default
-  const firstBtn = list.querySelector(".tl-head");
-  if (firstBtn) firstBtn.click();
+  // Open the final system (Uno) by default
+  const finalBtn = list.querySelector(".tl-item.final .tl-head");
+  if (finalBtn) finalBtn.click();
 }
 
-buildChart();
+buildCharts();
 buildTimeline();

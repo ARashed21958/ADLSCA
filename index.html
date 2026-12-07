@@ -60,7 +60,7 @@
     <div class="wrap">
       <p class="eyebrow">Featured report</p>
       <h2 class="big">ADLSCA Uno v1.0 Technical Report</h2>
-      <p class="lead">Uno turns text into a key from the model's hidden states, sorts the keys into memory slots on its own, and checks with a gate whether an input is close to something stored. If it is, the 3 nearest stored facts go into the prompt. If not, the plain model answers alone. On three fresh held-out seeds, scored once with the settings frozen beforehand, recall of taught facts rose from about 2% to <strong>96%</strong> for exact wording, while the model's real knowledge stayed exactly the same.</p>
+      <p class="lead">Uno turns text into a key from the model's hidden states, sorts the keys into memory slots on its own, and checks with a gate whether an input is close to something stored. If it is, the 3 nearest stored facts go into the prompt. If not, the plain model answers alone. On three fresh held-out seeds, scored once with the settings frozen beforehand, recall of taught facts rose from about 2% to <strong>96%</strong> for exact wording, while accuracy on 30 real-knowledge test inputs stayed exactly the same. (A held-out seed is a fresh test set that was not used to choose any setting.)</p>
 
       <ol class="steps">
         <li><strong>Key.</strong> Every text becomes a key from the model's hidden states.</li>
@@ -129,7 +129,7 @@
             </table>
           </div>
         </details>
-        <p class="small muted">The oracle is told the true digit group, so it is a reference point, not a fair competitor. Right after a group returns, the oracle and v4.6 snapshots are still better than the final bank. On first visits to a group, the bank is level with the baseline.</p>
+        <p class="small muted">The oracle is told the true digit group, so it is a reference point, not a fair competitor. Right after a group returns, the oracle and v4.6 snapshots are still better than the final bank. On first visits to a group, the bank is level with the baseline. D is a new group of digits (0, 5 and 9) that appears late in the test.</p>
         <div class="pdf-actions">
           <a class="btn primary" href="reports/ADLSCA_v4.9.3_Report.pdf" target="_blank" rel="noopener">Read the v4.9.3 report</a>
           <a class="btn" href="reports/ADLSCA_v4.9.3_Report.pdf" download>Download PDF</a>
@@ -156,13 +156,15 @@
       <div class="ai-note">
         <p><strong>A note on how the code was written.</strong> The idea, the bank design and the core code are mine. An AI assistant wrote the test scripts and helped format the documentation. I designed the experiments, chose what to test, ran every experiment myself, and decided which versions to keep and which to drop.</p>
       </div>
-      <p>Uno is four small files plus a README. They find each other by their own location, so they work from any folder. It needs a GPU, about 2 GB.</p>
+      <p>Uno is three Python files, an example script, two data files and a README. They find each other by their own location, so they work from any folder. It needs a GPU, about 2 GB.</p>
       <ul class="filelist">
         <li><code>encoder.py</code>: text to key, from Qwen2.5-0.5B</li>
         <li><code>bank.py</code>: the bank (slots, pool, split, second pass, save and load)</li>
         <li><code>uno.py</code>: <code>store()</code>, <code>calibrate()</code> and <code>answer()</code></li>
+        <li><code>example.py</code>: the short example below</li>
         <li><code>frozen_settings.txt</code>: the settings, written down before each final run</li>
         <li><code>tmean.pt</code>: the saved centring mean. Every key depends on it, so it is never changed.</li>
+        <li><code>README.md</code>: how to use Uno</li>
       </ul>
 <pre>import uno
 
@@ -174,7 +176,7 @@ uno.calibrate(taught=["The moon Zol was discovered by",
                     "What is the capital of France?"])
 print(uno.answer("Who discovered the moon Zol?"))     # Teslo
 print(uno.answer("What is the capital of France?"))   # plain Qwen answers</pre>
-      <p>The memory bank for small networks is <code>adapter --bank 1</code> in package v4.9.3, and package v5.0 rebuilds it as one PyTorch module that reproduces the v4.9.3 results exactly.</p>
+      <p>The memory bank for small networks is <code>adapter --bank 1</code> in package v4.9.3, and package v5.0 rebuilds it as one PyTorch module that reproduces the v4.9.3 results exactly. Those packages and the test scripts are not included in this repository.</p>
       <div class="pdf-actions">
         <a class="btn primary" href="https://github.com/arashed21958/ADLSCA/tree/main/code/uno" target="_blank" rel="noopener">View the Uno code</a>
       </div>

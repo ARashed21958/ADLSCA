@@ -64,7 +64,7 @@ const TIMELINE = [
     version: "v4.8 – v4.9.2",
     title: "From saved snapshots to key-value slots",
     tag: "Report",
-    summary: "[Placeholder: a short summary in your own words.] These versions replaced saved network snapshots with key-value memory slots, plus a class prior and a counterfactual gate. Later testing showed the prior and the gate hurt, so they were removed in v4.9.3.",
+    summary: "These versions replaced saved network snapshots with key-value memory slots, plus a class prior and a counterfactual gate. Later testing showed the prior and the gate hurt, so they were removed in v4.9.3.",
     numbers: [
       "v4.9.2 adapter in the v4.9.3 held-out comparison: 0.697 overall, 0.667 after return",
     ],
@@ -74,18 +74,10 @@ const TIMELINE = [
     version: "v4.6",
     title: "Snapshot restoring",
     tag: "Report",
-    summary: "[Placeholder: a short summary in your own words.] v4.6 saved and restored snapshots of the network's top layers when an old situation returned. It recovers quickly after a return, but it forces old weights back into the network.",
+    summary: "v4.6 saved and restored snapshots of the network's top layers when an old situation returned. It recovers quickly after a return, but it forces old weights back into the network.",
     numbers: [
       "v4.6 snapshots in the v4.9.3 held-out comparison: 0.833 overall, 0.411 after return",
     ],
-    pdf: null,
-  },
-  {
-    version: "v1.0 – v4.6",
-    title: "Comprehensive research paper",
-    tag: "Report",
-    summary: "[Placeholder: a short summary in your own words of the paper that covers v1.0 to v4.6.]",
-    numbers: [],
     pdf: null,
   },
   {

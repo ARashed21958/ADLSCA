@@ -22,7 +22,7 @@ const TIMELINE = [
     version: "Uno v1.0",
     title: "A memory bank on a language model",
     tag: "Report",
-    summary: "[Your words.] Uno puts the memory bank on top of Qwen2.5-0.5B. Text becomes a key, the bank sorts keys into slots without labels, and a gate decides whether to answer from the 3 nearest stored facts or leave the question to the plain model.",
+    summary: "Uno puts the memory bank on top of a language model, Qwen2.5-0.5B. Text becomes a key, and the bank sorts the keys into slots on its own. A gate then decides: if the question is close to something stored, the model answers from the 3 nearest stored facts. If not, the plain model answers alone, so what it already knows is untouched.",
     numbers: [
       "Taught fact, exact wording: 96% (plain model about 2%)",
       "Taught fact, reworded: 86%",
@@ -200,7 +200,7 @@ function buildTimeline() {
       btn.setAttribute("aria-expanded", open);
     });
   });
-  // Open the final design by default
+  // Open the newest entry by default
   const firstBtn = list.querySelector(".tl-head");
   if (firstBtn) firstBtn.click();
 }

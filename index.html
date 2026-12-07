@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uno · ADLSCA · Ahmed H. Rashed</title>
   <meta name="description" content="Uno: a self-organising memory bank that sits on top of a language model, from my ADLSCA research project. By Ahmed H. Rashed.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,7 +15,6 @@
     <nav aria-label="Sections">
       <a href="#story">Story</a>
       <a href="#uno">Uno</a>
-      <a href="#failed">Failed</a>
       <a href="#timeline">Timeline</a>
       <a href="#code">Code</a>
     </nav>
@@ -28,10 +25,9 @@
 
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">Independent research project · lab notebook</p>
+      <p class="eyebrow">Independent research project</p>
       <h1>Uno: a memory bank that teaches a language model new facts without retraining it</h1>
       <p class="byline">Ahmed H. Rashed</p>
-      <p class="scribble">what worked, and what didn't ↓</p>
     </div>
   </section>
 
@@ -56,18 +52,6 @@
           <li>I have not shown that the slots help find facts. For natural questions, the right fact was among the 3 retrieved 93% of the time using my bank and 97% searching all stored texts.</li>
           <li>I do <strong>not claim a new invention</strong>. Handing stored text to a model is established practice. What I built is a bank that organises itself without labels, a type tag for every input, and a gate that leaves the model's own knowledge untouched. I report what I found, including what failed.</li>
         </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHAT FAILED -->
-  <section id="failed" class="section">
-    <div class="wrap">
-      <h2 class="big">Things that didn't work</h2>
-      <div class="notes">
-        <div class="note"><h3>My own equations</h3><p>On MNIST (v2.2), they were too sensitive to pick when to save a memory. A plain schedule beat them.</p></div>
-        <div class="note"><h3>One adapter per slot</h3><p>66% recall on exact wording but only 8% reworded, and real knowledge fell from 90% to 55%.</p></div>
-        <div class="note"><h3>Extra add-ons</h3><p>The class prior and counterfactual gate hurt the memory bank, so I removed them in v4.9.3.</p></div>
       </div>
     </div>
   </section>

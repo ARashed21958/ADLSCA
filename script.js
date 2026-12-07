@@ -94,6 +94,20 @@ const TIMELINE = [
     numbers: ["All tasks improved in all four task orders, across 10 seeds"],
     pdf: "reports/ADLSCA_v1.0_Report.pdf",
   },
+  {
+    version: "Uno v1.0",
+    title: "A memory bank on a language model",
+    tag: "Report",
+    summary: "[Your words.] Uno puts the memory bank on top of Qwen2.5-0.5B. Text becomes a key, the bank sorts keys into slots without labels, and a gate decides whether to answer from the 3 nearest stored facts or leave the question to the plain model.",
+    numbers: [
+      "Taught fact, exact wording: 96% (plain model about 2%)",
+      "Taught fact, reworded: 86%",
+      "Taught fact, natural question: 68% (47-82% across seeds)",
+      "Real knowledge unchanged: 90% statements, 80% questions (all 3 seeds)",
+      "Invented facts, one task, 3 held-out seeds (8007-8009)",
+    ],
+    pdf: "reports/ADLSCA_Uno_v1.0_Technical_Report.pdf",
+  },
 ];
 
 // ---------- Chart ----------

@@ -19,7 +19,6 @@ const METRICS = [
 // "pdf: null" shows "Report coming soon". Add a path such as "reports/ADLSCA_v4.6_Report.pdf" when a rewritten report is ready.
 const TIMELINE = [
   {
-    {
     version: "Uno v1.0",
     title: "A memory bank on a language model",
     tag: "Report",

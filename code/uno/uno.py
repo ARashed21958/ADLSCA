@@ -63,9 +63,10 @@ def content_key(texts):
 
 fact_keys = None    #keys of the stored facts (no questions)
 fact_ckeys = None   #their content keys
+fact_labels = []    #their texts
 
 def store(texts):
-    global fact_keys, fact_ckeys
+    global fact_keys, fact_ckeys, fact_labels
     keys = []
     for i in range(0, len(texts), 50):
         keys.append(encode(texts[i:i + 50]))
@@ -83,6 +84,7 @@ def store(texts):
                 l.append(s.labels[i])
     fact_keys = torch.stack(k)
     fact_ckeys = content_key(l)
+    fact_labels = l
 
 
 def distance(text):
@@ -125,29 +127,13 @@ def answer(text):
     t = typ(text)
     if distance(text) >= gate[t]:
         return gen(text)   #not close so plain qwen
-    #closest slot like add() but doesnt store
+    #K nearest facts out of all stored facts (flat search beat the closest slot, freeze 4)
     key = encode(text)[0]
-    best = -1
-    best_dist = bank.cutoff
-    for n in range(len(bank.bank)):
-        dist = (key - bank.bank[n].key).norm().item()
-        if dist < best_dist:
-            best_dist = dist
-            best = n
-    if best == -1:
-        return gen(text)
-    #K nearest facts in the slot (skip questions)
-    s = bank.bank[best]
-    found = []
-    for i in range(len(s.keys)):
-        if typ(s.labels[i]) == "other":
-            found.append(((s.keys[i] - key).norm().item(), s.labels[i]))
-    if len(found) == 0:
-        return gen(text)
-    found.sort(key=lambda x: x[0])
+    dist = (fact_keys - key).norm(dim=1)
+    near = dist.argsort()[:K]
     facts = ""
-    for d, label in found[:K]:
-        facts = facts + label + "\n"
+    for i in near:
+        facts = facts + fact_labels[i] + "\n"
     #prompt depends on the type
     if t == "question":
         return gen("Facts:\n" + facts + "\nQuestion: " + text + "\nThe answer, copied word for word from the facts above:")

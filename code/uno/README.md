@@ -54,8 +54,9 @@ leave to plain Qwen. For questions and for everything else separately, it picks 
 1. The type: a text ending in `?` is a question, anything else is "other".
 2. The gate: the distance to the nearest stored fact (questions on the content key, the rest on the normal key).
    Not under the gate distance -> plain Qwen answers.
-3. The closest slot (same rule as `bank.add()`), and the 3 stored facts in it nearest to the input. Stored
-   questions are skipped.
+3. The 3 stored facts nearest to the input, searched over all stored facts (flat search). Stored questions are
+   skipped. This used to search only inside the closest slot, but flat search was as good or better on all 6
+   fresh seeds of freeze 4 (questions 72% vs 57%), so the slots now organise the bank but are not used to answer.
 4. The prompt by type: a question gets "The answer, copied word for word from the facts above:", the rest gets the
    facts and the text. Qwen answers (12 tokens, greedy).
 
@@ -100,14 +101,14 @@ Chosen on dev data only (seed 11) and frozen in `frozen_settings.txt`. Change th
 | Real knowledge, statement | 90% | 90% |
 | Real knowledge, question | 80% | 80% |
 
+These are the closest-slot numbers. With flat search (now in `uno.py`), seeds 8010-8015 gave exact 99%,
+reworded 97%, question 72%, control 2%, real 90% / 80%.
+
 The gate sent every real-knowledge input to plain Qwen on all three seeds. Weak spot: on seed 8009 the gate turned
 away a third of the taught questions (47%).
 
-Follow-up (seeds 8010-8015): searching all stored facts was as good or better than searching the closest slot on every
-seed (natural questions 72% vs 57%). The slots are not shown to help at this scale.
-
-Tried and dropped: one LoRA adapter per slot (66% exact, real knowledge fell to 55%), blending slots, the Qwen
-rephraser, typing text by key alone (the `?` rule works better for text; the type keys stay in `bank.py` for inputs
+Tried and dropped: one LoRA adapter per slot (66% exact, real knowledge fell to 55%), blending slots, answering from
+the closest slot only (flat search won), the Qwen rephraser, typing text by key alone (the `?` rule works better for text; the type keys stay in `bank.py` for inputs
 without punctuation).
 
 ---

@@ -28,3 +28,12 @@ Script: final_gate.py with TYPE_RULE=mark_all   Seeds: 8007, 8008, 8009 (fresh, 
 Everything as FREEZE 2, except the type: a text (stored or incoming) is "question" if it ends in "?", otherwise "other".
 This decides retrieval (stored questions skipped), the prompt and the gate key. Gate thresholds calibrated per seed as in FREEZE 2.
 No setting changes after seeing a seed.
+
+==== FREEZE 4: slot bank vs flat search (written 2026-12-08, BEFORE any run on seeds 8010-8015) ====
+Question: does the slot bank beat simple flat search? Nothing is tuned; both arms use the FREEZE 3 system as it is.
+Script: slot_vs_flat.py (AI-written, scratch)   Seeds: 8010, 8011, 8012, 8013, 8014, 8015 (fresh, one run each, reported as they come)
+Slot arm: uno.answer unchanged (closest slot under cutoff 1.29, K=3 nearest stored facts in that slot, questions skipped).
+Flat arm: identical type rule, gate (same calibrated thresholds), prompt and K=3, but the 3 nearest stored facts over ALL stored facts.
+Scores: exact / reworded / question on the odd-numbered facts, control, real statement, real question; plus found@3 on inputs that pass the gate.
+Report: per-seed scores, paired difference flat - slot as mean +- SE, win counts. Gap under 10 points = tie, simpler (flat) wins a tie.
+No setting changes after seeing a seed.

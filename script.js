@@ -43,14 +43,45 @@ const METRICS = [
   { name: "D on return",                   short: "D on return",  values: ["0.410", "0.404", "0.786", "0.437"] },
 ];
 
+// ---------- Uno v1.2 on CounterFact, held-out edits 12000-13999 (Section 5 of the v1.2 report) ----------
+const CF_ARMS = [
+{ name: "Plain Qwen2.5-0.5B", color: "#a9b4c4" },
+{ name: "Uno v1.1", color: "#6f7c90" },
+{ name: "Uno v1.2 (bench gate)", color: "#7fa6cf" },
+{ name: "Uno v1.2 (handwritten gate)", color: "#24598f" },
+];
+const CF_METRICS = [
+{ name: "CounterFact efficacy (new fact recalled)", short: "Efficacy", values: [{v: 19.5, t: "19.5%"}, {v: 94.6, t: "94.6%"}, {v: 98.1, t: "98.1%"}, {v: 98.9, t: "98.9%"}] },
+{ name: "CounterFact paraphrase (reworded fact)", short: "Paraphrase", values: [{v: 23.4, t: "23.4%"}, {v: 23.5, t: "23.5%"}, {v: 62.1, t: "62.1%"}, {v: 82.1, t: "82.1%"}] },
+{ name: "CounterFact neighbourhood (unrelated prompts)", short: "Neighbours", values: [{v: 78.0, t: "78.0%"}, {v: 77.7, t: "77.7%"}, {v: 75.7, t: "75.7%"}, {v: 72.7, t: "72.7%"}] },
+{ name: "CounterFact score (harmonic mean)", short: "Score", values: [{v: 28.1, t: "28.1%"}, {v: 45.5, t: "45.5%"}, {v: 75.9, t: "75.9%"}, {v: 83.2, t: "83.2%"}] },
+];
+const ZSRE_ROWS = [
+["zsRE efficacy (new fact)", "27.8%", "96.4%", "93.5%", "93.5%"],
+["zsRE paraphrase (reworded)", "27.0%", "77.1%", "77.9%", "77.9%"],
+["zsRE specificity (unrelated)", "30.6%", "30.6%", "30.6%", "30.6%"],
+];
+
 // ---------- Timeline (newest first) ----------
 // "pdf: null" shows "Report coming soon". Add a path such as "reports/ADLSCA_v4.6_Report.pdf" when a rewritten report is ready.
 const TIMELINE = [
-  {
+{
+version: "Uno v1.2",
+title: "Keys that know who a fact is about",
+tag: "Current", kind: "final",
+summary: "Same memory and gate as v1.1, but each key now joins what is said with who it is about. Reworded facts finally reach the memory, which was the weak spot on CounterFact. I froze the settings before the held-out run and ran each batch once.",
+numbers: [
+"CounterFact score 83.2% (handwritten gate) and 75.9% (bench gate), against 45.5% for v1.1 and 28.1% for the plain model",
+"zsRE: new facts 93.5%, reworded 77.9%, unrelated prompts exactly as the plain model answers them",
+"Held-out edits 12000-13999, 4 batches of 500, 0.5B model, so not comparable to published results from larger models",
+"Invented-facts numbers are still v1.1 (v1.2 tied it on the development seed only)",
+],
+pdf: "reports/ADLSCA_Uno_v1.2_Technical_Report.pdf",
+},
+{
     version: "Uno v1.1",
     title: "Flat search replaces the closest slot",
-    tag: "Current", kind: "final",
-    summary: "Same keys, gate and prompts as v1.0, but the 3 facts now come from all stored facts. I changed it because flat search did as well or better than my slots on every seed.",
+    tag: "Report",  summary: "Same keys, gate and prompts as v1.0, but the 3 facts now come from all stored facts. I changed it because flat search did as well or better than my slots on every seed.",
     numbers: [
       "Exact wording 99%, reworded 97%, natural question 72% (seeds 8010-8015)",
       "Real knowledge unchanged: 90% statements, 80% questions",
@@ -228,7 +259,18 @@ function buildCharts() {
   ).join("");
 
   buildChart({
-    hostId: "chart", tipId: "tooltip", legendId: "legend", arms: ARMS,
+hostId: "chart-cf", tipId: "tip-cf", legendId: "legend-cf", arms: CF_ARMS,
+groups: CF_METRICS.map(m => ({ label: m.short, aria: m.name, bars: m.values })),
+yMax: 100, ticks: [0, 25, 50, 75, 100], fmtTick: t => t + "%", baseline: null,
+});
+document.getElementById("table-cf").innerHTML = CF_METRICS.map(m =>
+`<tr><td>${m.name}</td>${m.values.map((x, i) => `<td>${i === 3 ? `<strong>${x.t}</strong>` : x.t}</td>`).join("")}</tr>`
+).join("") + ZSRE_ROWS.map(r =>
+`<tr><td>${r[0]}</td>${r.slice(1).map((x, i) => `<td>${i === 3 ? `<strong>${x}</strong>` : x}</td>`).join("")}</tr>`
+).join("");
+
+buildChart({
+hostId: "chart", tipId: "tooltip", legendId: "legend", arms: ARMS,
     groups: METRICS.map(m => ({ label: m.short, aria: m.name, bars: m.values.map(t => ({ v: parseFloat(t), t })) })),
     yMax: 1.6, ticks: [0, 0.4, 0.8, 1.2, 1.6], fmtTick: t => t.toFixed(1), baseline: 1.0,
   });

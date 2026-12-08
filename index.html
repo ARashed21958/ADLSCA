@@ -49,7 +49,7 @@
         <ul>
           <li>Uno's results come from <strong>invented facts in one language and one task</strong> (fact recall), on a small model, Qwen2.5-0.5B. They are not general question answering and not long documents. The earlier v4.9.3 results come from one MNIST test.</li>
           <li>Natural questions are the weak spot: 72% for the current version, v1.1.</li>
-          <li><strong>My slots did not help.</strong> Searching all stored facts was as good or better on all six seeds, so v1.1 does that instead. Because those seeds decided the change, v1.1 has not yet been tested on seeds that played no part in a choice.</li>
+          <li><strong>My slots did not help.</strong> Searching all stored facts was as good or better on all six seeds, so v1.1 does that instead. The v1.1 numbers come from that comparison; no fresh seeds remain for a separate v1.1 run.</li>
           <li>I do <strong>not claim a new invention</strong>. Handing stored text to a model is established practice. What I built is a bank that organises itself without labels, a type tag for every input, and a gate that leaves the model's own knowledge untouched. The slots now only organise the bank; I do not claim they improve answers. I report what I found, including what failed.</li>
         </ul>
       </div>
@@ -76,7 +76,7 @@
         <div class="stat"><span class="num">72%</span><span class="lbl">Natural questions<br>(v1.0: 57%)</span></div>
         <div class="stat"><span class="num">90<small> / </small>80%</span><span class="lbl">Real knowledge, statements / questions: unchanged</span></div>
       </div>
-      <p class="small muted">v1.1 and v1.0 on the same six seeds (8010-8015). These seeds were used to choose v1.1, so treat its numbers with that in mind.</p>
+      <p class="small muted">v1.1 and v1.0 on the same six seeds (8010-8015). v1.1's numbers are the flat-search arm of that comparison; no fresh seeds remain for a separate v1.1 run.</p>
 
       <div class="card chart-card">
         <h3>Earlier version, v1.0: held-out results (seeds 8007-8009)</h3>

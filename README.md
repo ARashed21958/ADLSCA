@@ -10,7 +10,7 @@ An independent research project by Ahmed H. Rashed on memory for neural networks
 
 ## Scope of the results
 
-Uno was tested on invented facts, in one language and one task (fact recall), over three held-out seeds. In a follow-up on six more seeds, flat search over all stored facts was as good as or better than searching the closest slot, so v1.1 uses that flat search and the slots are not claimed to improve answers. Those six seeds decided the change. The earlier memory bank (v4.9.3) was tested on one MNIST test.
+Uno was tested on invented facts, in one language and one task (fact recall), over three held-out seeds. In a follow-up on six more seeds, flat search over all stored facts was as good as or better than searching the closest slot, so v1.1 uses that flat search and the slots are not claimed to improve answers. No fresh seeds remain for a separate v1.1 run. The earlier memory bank (v4.9.3) was tested on one MNIST test.
 
 ## How it was made
 

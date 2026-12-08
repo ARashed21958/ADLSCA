@@ -54,7 +54,7 @@ const TIMELINE = [
     numbers: [
       "Exact wording 99%, reworded 97%, natural question 72% (seeds 8010-8015)",
       "Real knowledge unchanged: 90% statements, 80% questions",
-      "These seeds were also used to choose v1.1",
+      "From the flat-search arm of the comparison; no separate v1.1 run",
     ],
     pdf: "reports/ADLSCA_Uno_v1.1_Technical_Report.pdf",
   },

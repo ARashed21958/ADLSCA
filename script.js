@@ -16,6 +16,18 @@ const UNO_METRICS = [
   { name: "Real knowledge, question form (10)",      short: "Real quest.", values: [{v: 80, t: "80%"},      {v: 80, t: "80%"}], rest: ["80%", "80%", "80%"] },
 ];
 
+// ---------- Slot bank vs. flat search, seeds 8010-8015 (Section 4 of the Uno report) ----------
+const FLAT_ARMS = [
+  { name: "Slot bank (Uno v1.0)", color: "#24598f" },
+  { name: "Flat search",          color: "#a9b4c4" },
+];
+const FLAT_METRICS = [
+  { name: "Taught fact, exact wording",                  short: "Exact",      values: [{v: 97.2, t: "97.2%"}, {v: 99.3, t: "99.3%"}] },
+  { name: "Taught fact, reworded",                       short: "Reworded",   values: [{v: 91.4, t: "91.4%"}, {v: 97.2, t: "97.2%"}] },
+  { name: "Taught fact, natural question",               short: "Question",   values: [{v: 57.2, t: "57.2%"}, {v: 72.2, t: "72.2%"}] },
+  { name: "Right fact among the 3 retrieved, questions", short: "Fact found", values: [{v: 77.3, t: "77.3%"}, {v: 97.9, t: "97.9%"}] },
+];
+
 // ---------- Bank held-out results, seeds 8000-8015 (Section 4 of the v4.9.3 report) ----------
 const ARMS = [
   { name: "Oracle",              color: "#a9b4c4" },
@@ -45,6 +57,7 @@ const TIMELINE = [
       "Taught fact, natural question: 68% (47-82% across seeds)",
       "Real knowledge unchanged: 90% statements, 80% questions (all 3 seeds)",
       "Invented facts, one task, 3 held-out seeds (8007-8009)",
+      "Follow-up (8010-8015): flat search matched or beat the slots on every seed",
     ],
     pdf: "reports/ADLSCA_Uno_v1.0_Technical_Report.pdf",
   },
@@ -191,6 +204,15 @@ function buildCharts() {
   });
   document.getElementById("table-uno").innerHTML = UNO_METRICS.map(m =>
     `<tr><td>${m.name}</td><td>${m.values[0].t}</td><td><strong>${m.values[1].t}</strong></td>${m.rest.map(v => `<td>${v}</td>`).join("")}</tr>`
+  ).join("");
+
+  buildChart({
+    hostId: "chart-flat", tipId: "tip-flat", legendId: "legend-flat", arms: FLAT_ARMS,
+    groups: FLAT_METRICS.map(m => ({ label: m.short, aria: m.name, bars: m.values })),
+    yMax: 100, ticks: [0, 25, 50, 75, 100], fmtTick: t => t + "%", baseline: null,
+  });
+  document.getElementById("table-flat").innerHTML = FLAT_METRICS.map(m =>
+    `<tr><td>${m.name}</td><td>${m.values[0].t}</td><td><strong>${m.values[1].t}</strong></td></tr>`
   ).join("");
 
   buildChart({

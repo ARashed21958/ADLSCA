@@ -47,10 +47,10 @@
       <div class="facts">
         <p><strong>Please read this first.</strong></p>
         <ul>
-          <li>Uno's results come from <strong>invented facts in one language and one task</strong> (fact recall), on a small model, Qwen2.5-0.5B, over <strong>three held-out seeds</strong>. They are not general question answering and not long documents. The earlier v4.9.3 results come from one MNIST test.</li>
+          <li>Uno's results come from <strong>invented facts in one language and one task</strong> (fact recall), on a small model, Qwen2.5-0.5B, over <strong>three held-out seeds</strong> (plus six more for the slot comparison below). They are not general question answering and not long documents. The earlier v4.9.3 results come from one MNIST test.</li>
           <li>Natural questions are the weak spot: 68% on average and 47% on one seed.</li>
-          <li>I have not shown that the slots help find facts. For natural questions, the right fact was among the 3 retrieved 93% of the time using my bank and 97% searching all stored texts.</li>
-          <li>I do <strong>not claim a new invention</strong>. Handing stored text to a model is established practice. What I built is a bank that organises itself without labels, a type tag for every input, and a gate that leaves the model's own knowledge untouched. I report what I found, including what failed.</li>
+          <li><strong>My slots did not help.</strong> On six fresh seeds, simply searching all stored facts was as good or better on every seed. It answered 72% of natural questions; searching only the closest slot answered 57%.</li>
+          <li>I do <strong>not claim a new invention</strong>. Handing stored text to a model is established practice. What I built is a bank that organises itself without labels, a type tag for every input, and a gate that leaves the model's own knowledge untouched. The slots organise the bank, but I do not claim they improve answers. I report what I found, including what failed.</li>
         </ul>
       </div>
     </div>
@@ -93,6 +93,24 @@
           </div>
         </details>
         <p class="small muted">Each seed has 144 invented facts stored in four topic blocks, plus their questions. The gate was calibrated on the even-numbered facts and every fact score is on the 72 odd-numbered ones. Real knowledge is only 30 inputs, so one input moves those scores by 3 to 10 points. The gate sent none of the real-knowledge inputs to the bank.</p>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Do the slots help? (seeds 8010-8015)</h3>
+        <p class="muted small">The same system twice, changing one step: look for facts only in the closest slot (Uno v1.0), or search all stored facts (flat search). Mean of six seeds, higher is better.</p>
+        <div class="legend" id="legend-flat"></div>
+        <div class="chart" id="chart-flat" role="img" aria-label="Bar chart comparing the slot bank with flat search. Flat search is higher on all four measures."></div>
+        <div class="tooltip" id="tip-flat" hidden></div>
+        <details class="table-toggle">
+          <summary>Show the numbers as a table</summary>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Measure</th><th>Slot bank</th><th>Flat search</th></tr></thead>
+              <tbody id="table-flat"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="small muted">No. At this size (about 290 stored texts, 8 to 10 slots), flat search was better or equal and also faster. A question can land in a different slot from its fact, and then the fact cannot be found. Larger banks were not tested.</p>
       </div>
 
       <div class="card pdf-card">

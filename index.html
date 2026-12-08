@@ -48,7 +48,7 @@
         <p><strong>Please read this first.</strong></p>
         <ul>
           <li>Uno's results come from <strong>invented facts in one language and one task</strong> (fact recall), on a small model, Qwen2.5-0.5B. They are not general question answering and not long documents. The earlier v4.9.3 results come from one MNIST test.</li>
-          <li>Natural questions are the weak spot: 72% for the current version, v1.1.</li>
+          <li>Natural questions are the weak spot: 72% on my invented-fact test (v1.1). v1.2 only tied v1.1 on the development seed, and no fresh seeds remain to run it again.</li>
           <li><strong>My slots did not help.</strong> Searching all stored facts was as good or better on all six seeds, so v1.1 does that instead. The v1.1 numbers come from that comparison; no fresh seeds remain for a separate v1.1 run.</li>
           <li>I do <strong>not claim a new invention</strong>. Handing stored text to a model is established practice. What I built is a bank that organises itself without labels, a type tag for every input, and a gate that leaves the model's own knowledge untouched. The slots now only organise the bank; I do not claim they improve answers. I report what I found, including what failed.</li>
         </ul>
@@ -60,25 +60,43 @@
   <section id="uno" class="section alt">
     <div class="wrap">
       <p class="eyebrow">Featured report</p>
-      <h2 class="big">ADLSCA Uno v1.1 Technical Report</h2>
-      <p class="lead">Uno turns text into a key from the model's hidden states and checks with a gate whether an input is close to something stored. If it is, the 3 nearest of all stored facts go into the prompt. If not, the plain model answers alone. The bank still sorts keys into slots on its own, but since v1.1 the slots no longer choose the facts.</p>
+      <h2 class="big">ADLSCA Uno v1.2 Technical Report</h2>
+      <p class="lead">Uno turns text into a key and checks with a gate whether an input is close to something stored. If it is, the 3 nearest stored facts go into the prompt. If not, the plain model answers alone. Since v1.1 the slots no longer choose the facts. Since v1.2 the key joins what is said with who it is about, which took the standard CounterFact test from <strong>45.5%</strong> (v1.1) to <strong>83.2%</strong>, against 28.1% for the plain model, with no weights changed.</p>
 
       <ol class="steps">
-        <li><strong>Key.</strong> Every text becomes a key from the model's hidden states.</li>
+        <li><strong>Key.</strong> Every text becomes a key: the model's hidden states (what is said) joined with a key for who it is about (v1.2).</li>
         <li><strong>Bank.</strong> Keys form, split and settle into slots with no labels, to organise memory.</li>
         <li><strong>Gate.</strong> Is the input close to a stored fact? If not, the plain model answers.</li>
         <li><strong>Answer.</strong> The 3 nearest of all stored facts go into the prompt and the model answers from them.</li>
       </ol>
 
       <div class="stats four">
-        <div class="stat"><span class="num">99%</span><span class="lbl">Taught facts, exact wording<br>(v1.0: 97%)</span></div>
-        <div class="stat"><span class="num">97%</span><span class="lbl">Taught facts, reworded<br>(v1.0: 91%)</span></div>
-        <div class="stat"><span class="num">72%</span><span class="lbl">Natural questions<br>(v1.0: 57%)</span></div>
+        <div class="stat"><span class="num">83.2%</span><span class="lbl">CounterFact score<br>(plain Qwen 28.1%, v1.1 45.5%)</span></div>
+        <div class="stat"><span class="num">93.5%</span><span class="lbl">zsRE: new facts recalled<br>(plain Qwen 27.8%)</span></div>
+        <div class="stat"><span class="num">99%</span><span class="lbl">Taught facts, exact wording<br>(reworded 97%, questions 72%)</span></div>
         <div class="stat"><span class="num">90<small> / </small>80%</span><span class="lbl">Real knowledge, statements / questions: unchanged</span></div>
       </div>
-      <p class="small muted">v1.1 and v1.0 on the same six seeds (8010-8015). v1.1's numbers are the flat-search arm of that comparison; no fresh seeds remain for a separate v1.1 run.</p>
+      <p class="small muted">CounterFact and zsRE: fresh held-out edits 12000-13999 in 4 batches of 500, each run once, with the gate set on 20 handwritten inputs. This is a 0.5B model, so the numbers are not comparable to published ones from larger models. Invented facts: seeds 8010-8015, the flat-search arm of v1.1 (v1.2 tied it on the development seed); no fresh seeds remain for a separate run.</p>
 
       <div class="card chart-card">
+<h3>Uno v1.2 on CounterFact and zsRE (held-out edits 12000-13999)</h3>
+<p class="muted small">CounterFact is a standard test of whether a model learns a new fact, still gets reworded versions of it, and leaves unrelated prompts alone. The score is the harmonic mean of those three. Higher is better. Hover over or tap a bar to see its exact value.</p>
+<div class="legend" id="legend-cf"></div>
+<div class="chart" id="chart-cf" role="img" aria-label="Bar chart of CounterFact results for plain Qwen, Uno v1.1 and Uno v1.2 with two gates."></div>
+<div class="tooltip" id="tip-cf" hidden></div>
+<details class="table-toggle">
+<summary>Show the numbers as a table (CounterFact and zsRE)</summary>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Measure</th><th>Plain Qwen</th><th>Uno v1.1</th><th>Uno v1.2 (bench gate)</th><th>Uno v1.2 (handwritten gate)</th></tr></thead>
+<tbody id="table-cf"></tbody>
+</table>
+</div>
+</details>
+<p class="small muted">The joined key fixed the reworded facts: in v1.1 they almost never reached the memory (23.5%), and now they do (82.1% with the handwritten gate). The handwritten gate is the one a real user would have, because nobody has benchmark negatives; the bench gate takes its unrelated examples from the benchmark itself. On zsRE the unrelated prompts are left exactly as the plain model answers them. Weak spot: two facts about the same subject are still hard to tell apart (the right one is nearest 52.8% of the time). Mean of 4 batches of 500 edits, each run once.</p>
+</div>
+
+<div class="card chart-card">
         <h3>Earlier version, v1.0: held-out results (seeds 8007-8009)</h3>
         <p class="muted small">Accuracy, plain Qwen2.5-0.5B next to Uno v1.0 (mean of three seeds). A held-out seed is a fresh test set not used to choose any setting. Higher is better, except the "untaught" control, which should stay near zero. Hover over or tap a bar to see its exact value.</p>
         <div class="legend" id="legend-uno"></div>
@@ -116,12 +134,12 @@
 
       <div class="card pdf-card">
         <div class="pdf-actions">
-          <a class="btn primary" href="reports/ADLSCA_Uno_v1.1_Technical_Report.pdf" download>Download PDF</a>
-          <a class="btn" href="reports/ADLSCA_Uno_v1.1_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>
+          <a class="btn primary" href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" download>Download PDF</a>
+          <a class="btn" href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>
         </div>
-        <p class="small muted mobile-note">On some phones the PDF can't be shown inside the page. If you see a blank box, use <a href="reports/ADLSCA_Uno_v1.1_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>.</p>
-        <object class="pdf-frame" data="reports/ADLSCA_Uno_v1.1_Technical_Report.pdf#view=FitH" type="application/pdf" aria-label="ADLSCA Uno v1.1 Technical Report PDF">
-          <p class="pdf-fallback">Your browser can't show the PDF here. <a href="reports/ADLSCA_Uno_v1.1_Technical_Report.pdf" download>Download the Uno report</a> instead.</p>
+        <p class="small muted mobile-note">On some phones the PDF can't be shown inside the page. If you see a blank box, use <a href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>.</p>
+        <object class="pdf-frame" data="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf#view=FitH" type="application/pdf" aria-label="ADLSCA Uno v1.2 Technical Report PDF">
+          <p class="pdf-fallback">Your browser can't show the PDF here. <a href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" download>Download the Uno report</a> instead.</p>
         </object>
       </div>
     </div>
@@ -142,6 +160,7 @@
           <li><strong>Recalls the right fact.</strong> For questions, flat search has the right fact among the 3 it retrieves 98% of the time.</li>
           <li><strong>Answers from it.</strong> 99% for exact wording, 97% reworded, 72% for natural questions (seeds 8010-8015).</li>
           <li><strong>Protects old knowledge.</strong> Real knowledge is unchanged on every seed.</li>
+<li><strong>Passes standard knowledge-edit tests.</strong> CounterFact score 83.2% against 28.1% for the plain model, and zsRE new facts 93.5% against 27.8%, with no weights changed.</li>
         </ul>
       </div>
 
@@ -152,14 +171,15 @@
           <li><strong>Self-calibration.</strong> The gate still needs a few examples that I give it.</li>
           <li><strong>Scale.</strong> I tested about 290 stored texts, not thousands.</li>
           <li><strong>Real-world text.</strong> So far only invented, template-style facts.</li>
+<li><strong>Two facts about one subject.</strong> The key finds who a fact is about, but two facts about the same subject are hard to tell apart.</li>
           <li><strong>Saving.</strong> <code>store()</code> does not save automatically. You call <code>bank.save()</code> yourself.</li>
         </ul>
       </div>
 
       <p>Every gap, how I know about it, and my plan for fixing each one are in a companion report.</p>
       <div class="pdf-actions">
-        <a class="btn primary" href="reports/ADLSCA_Uno_v1.1_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Read the limits and roadmap</a>
-        <a class="btn" href="reports/ADLSCA_Uno_v1.1_Limits_and_Roadmap.pdf" download>Download PDF</a>
+        <a class="btn primary" href="reports/ADLSCA_Uno_v1.2_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Read the limits and roadmap</a>
+        <a class="btn" href="reports/ADLSCA_Uno_v1.2_Limits_and_Roadmap.pdf" download>Download PDF</a>
       </div>
     </div>
   </section>
@@ -217,7 +237,7 @@
       <ul class="filelist">
         <li><code>encoder.py</code>: text to key, from Qwen2.5-0.5B</li>
         <li><code>bank.py</code>: the bank (slots, pool, split, second pass, save and load)</li>
-        <li><code>uno.py</code>: <code>store()</code>, <code>calibrate()</code> and <code>answer()</code></li>
+        <li><code>uno.py</code>: <code>store()</code>, <code>calibrate()</code> and <code>answer()</code>, and the joined key (sentence key plus subject key)</li>
         <li><code>example.py</code>: the short example below</li>
         <li><code>frozen_settings.txt</code>: the settings, written down before each final run</li>
         <li><code>tmean.pt</code>: the saved centring mean. Every key depends on it, so it is never changed.</li>

@@ -25,48 +25,78 @@ def typ(text):
         return "question"
     return "other"
 
-#content key (only for the question gate): same as encode but skips small words and punctuation
+#v1.2 joined key = [whole sentence key ; subject key] (freeze 6)
+#whole key says what is said, subject key says who its about
 
 STOP = set("""who what which when where how why whom whose does do did is are was were be been the a an of in on at by to for
 from with as that this these those it its often many much every exactly mainly first""".split())
 
+def subject_spans(text):
+    #subject words = capitalised words not in STOP, if none then content words
+    words = []
+    for m in re.finditer(r"[^\s.,;:!?\"()]+", text):
+        words.append((m.start(), m.end(), m.group()))
+    caps = []
+    for s, e, w in words:
+        if w[0].isupper() and w.lower() not in STOP:
+            caps.append((s, e))
+    if caps:
+        return caps
+    spans = []
+    for s, e, w in words:
+        if w.lower() not in STOP and re.search(r"[A-Za-z0-9]", w):
+            spans.append((s, e))
+    return spans
+
 @torch.no_grad()
-def content_raw(texts):
+def subject_raw(texts):
+    #layer 0 (word embeddings) of the subject tokens, averaged
+    emb = encoder.model.get_input_embeddings()
     out = []
-    for i in range(0, len(texts), 32):
-        b = encoder.tokenizer(texts[i:i + 32], return_tensors="pt", padding=True, truncation=True).to("cuda")
-        h = torch.stack(encoder.model(**b, output_hidden_states=True).hidden_states).mean(0).float()
-        mask = b["attention_mask"].clone()
-        mask[:, 0] = 0
-        keep = mask.clone()
-        for r in range(keep.size(0)):
-            for t in range(keep.size(1)):
-                if keep[r, t] == 1:
-                    word = encoder.tokenizer.decode([int(b["input_ids"][r, t])]).strip().lower()
-                    if word in STOP or not re.search(r"[a-z0-9]", word):
-                        keep[r, t] = 0
+    for i in range(0, len(texts), 64):
+        chunk = texts[i:i + 64]
+        b = encoder.tokenizer(chunk, return_tensors="pt", padding=True, truncation=True, return_offsets_mapping=True)
+        offs = b["offset_mapping"]
+        mask = b["attention_mask"]
+        h = emb(b["input_ids"].to("cuda")).float()
+        keep = torch.zeros(mask.shape)
+        for r in range(len(chunk)):
+            spans = subject_spans(chunk[r])
+            for t in range(offs.size(1)):
+                s, e = offs[r, t].tolist()
+                if mask[r, t] == 1 and e > s:
+                    for ss, se in spans:
+                        if s < se and e > ss:
+                            keep[r, t] = 1
             if keep[r].sum() == 0:
-                keep[r] = mask[r]   #nothing left so use all tokens
-        keep = keep.unsqueeze(-1).float()
+                keep[r] = mask[r].float()   #no subject found so use all tokens but the first
+                keep[r, 0] = 0
+        keep = keep.to("cuda").unsqueeze(-1)
         out.append((h * keep).sum(1) / keep.sum(1).clamp(min=1))
     return torch.cat(out)
 
 news = []
 for row in load_dataset("fancyzhx/ag_news", split="train").select(range(10000, 10300)):
     news.append(row["text"])
-cmean = content_raw(news).mean(0);   #like tmean but for the content key
+smean = subject_raw(news).mean(0);   #like tmean but for the subject key
 
-def content_key(texts):
-    key = content_raw(texts) - cmean
+def subject_key(texts):
+    key = subject_raw(texts) - smean
     return key / key.norm(dim=1, keepdim=True)
 
+def joined_key(texts):
+    whole = []
+    for i in range(0, len(texts), 50):
+        whole.append(encode(texts[i:i + 50]))
+    whole = torch.cat(whole)
+    return torch.cat([whole, subject_key(texts)], dim=1) * 0.5 ** 0.5   #equal weight, length 1
 
-fact_keys = None    #keys of the stored facts (no questions)
-fact_ckeys = None   #their content keys
+
+fact_keys = None    #joined keys of the stored facts (no questions)
 fact_labels = []    #their texts
 
 def store(texts):
-    global fact_keys, fact_ckeys, fact_labels
+    global fact_keys, fact_labels
     keys = []
     for i in range(0, len(texts), 50):
         keys.append(encode(texts[i:i + 50]))
@@ -74,24 +104,19 @@ def store(texts):
     bank.route(keys, texts, bank.cutoff, bank.pool_min, bank.bank, bank.pool)
     bank.settle(bank.bank)
     bank.splits.clear()
-    #keep the facts for the gate
-    k = []
+    #keep the facts for the gate and the search (slots stay on the old key)
     l = []
     for s in bank.bank:
         for i in range(len(s.keys)):
             if typ(s.labels[i]) == "other":
-                k.append(s.keys[i])
                 l.append(s.labels[i])
-    fact_keys = torch.stack(k)
-    fact_ckeys = content_key(l)
+    fact_keys = joined_key(l)
     fact_labels = l
 
 
 def distance(text):
-    #distance to the nearest fact (questions use the content key)
-    if typ(text) == "question":
-        return (fact_ckeys - content_key([text])[0]).norm(dim=1).min().item()
-    return (fact_keys - encode(text)[0]).norm(dim=1).min().item()
+    #distance to the nearest fact (joined key for both types)
+    return (fact_keys - joined_key([text])[0]).norm(dim=1).min().item()
 
 def calibrate(taught, real):
     # INPUT : taught = texts the bank should answer, real = texts for plain qwen
@@ -128,7 +153,7 @@ def answer(text):
     if distance(text) >= gate[t]:
         return gen(text)   #not close so plain qwen
     #K nearest facts out of all stored facts (flat search beat the closest slot, freeze 4)
-    key = encode(text)[0]
+    key = joined_key([text])[0]
     dist = (fact_keys - key).norm(dim=1)
     near = dist.argsort()[:K]
     facts = ""
@@ -138,3 +163,13 @@ def answer(text):
     if t == "question":
         return gen("Facts:\n" + facts + "\nQuestion: " + text + "\nThe answer, copied word for word from the facts above:")
     return gen("Facts:\n" + facts + "\n" + text)
+
+
+
+if __name__ == "__main__":
+    #example, only runs when this file is run directly (not on import)
+    store(["The moon Zol was discovered by Teslo.", "The dish Bayan is made mainly from rice."])
+    calibrate(taught=["The moon Zol was discovered by", "Who discovered the moon Zol?"],
+              real=["The capital of France is", "What is the capital of France?"])
+    print(answer("Who discovered the moon Zol?"))
+    print(answer("What is the capital of France?"))

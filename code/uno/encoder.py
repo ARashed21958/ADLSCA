@@ -5,6 +5,7 @@ from transformers import AutoTokenizer, AutoModel
 here = os.path.dirname(os.path.abspath(__file__))
 name = "Qwen/Qwen2.5-0.5B"
 tokenizer = AutoTokenizer.from_pretrained(name);
+tokenizer.pad_token = tokenizer.eos_token
 model = AutoModel.from_pretrained(name).to("cuda").eval();
 tmean = torch.load(os.path.join(here, "tmean.pt")).cuda();
 
@@ -13,7 +14,6 @@ def encode(text):
     if isinstance(text, str):
         text = [text];
     batch = tokenizer(text, return_tensors="pt", padding=True, truncation=True).to("cuda")
-    tokenizer.pad_token = tokenizer.eos_token
     hs = model(**batch, output_hidden_states=True).hidden_states
     h = torch.stack(hs).mean(0).float()
     mask = batch["attention_mask"].clone()

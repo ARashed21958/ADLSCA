@@ -16,12 +16,9 @@ def add(text):
         save_count = 0
     key = encode(text)[0]
     best = -1
-    best_dist = cutoff
-    for n in range(len(bank)):
-        dist = (key - bank[n].key).norm().item()
-        if dist < best_dist:
-            best_dist = dist
-            best = n
+    dist, found = closest_slot(key, bank)
+    if dist < cutoff:
+        best = bank.index(found)
     route(key.unsqueeze(0), [text], cutoff, pool_min, bank, pool)
     return best
 

@@ -52,9 +52,9 @@ leave to plain Qwen. For questions and for everything else separately, it picks 
 
 **`uno.answer(text)`**:
 1. The type: a text ending in `?` is a question, anything else is "other".
-2. The gate: the distance to the nearest stored fact (questions on the content key, the rest on the normal key).
+2. The gate: the distance to the nearest stored fact, on the joined key (v1.2).
    Not under the gate distance -> plain Qwen answers.
-3. The 3 stored facts nearest to the input, searched over all stored facts (flat search). Stored questions are
+3. The 3 stored facts nearest to the input on the joined key, searched over all stored facts (flat search). Stored questions are
    skipped. This used to search only inside the closest slot, but flat search was as good or better on all 6
    fresh seeds of freeze 4 (questions 72% vs 57%), so the slots now organise the bank but are not used to answer.
 4. The prompt by type: a question gets "The answer, copied word for word from the facts above:", the rest gets the
@@ -70,8 +70,13 @@ leave to plain Qwen. For questions and for everything else separately, it picks 
 
 - **Normal key** (`encoder.py`): all 25 hidden states averaged, mean over the tokens (first one skipped), minus
   `tmean.pt`, length 1.
-- **Content key** (`uno.py`, only for the question gate): the same, but question words, small words and punctuation
-  are left out of the mean, and it is centred on its own news mean. It makes a question land closer to its fact.
+  The bank's slots use this key.
+- **Subject key** (`uno.py`): who the text is about. The capitalised words that are not small words (if none, the
+  content words), their word embeddings (layer 0) averaged, minus their own AG News mean, length 1.
+- **Joined key** (`uno.py`, v1.2): [normal key ; subject key] at equal weight, length 1. The gate and the fact search
+  use it. The normal key alone followed the wording, so on CounterFact an unrelated sentence with the same wording sat
+  closer than a reworded copy of the fact; the subject half fixes that. Frozen as freeze 6.
+- v1.1 used a content key (small words left out) for the question gate. The joined key replaced it.
 
 ---
 
@@ -104,11 +109,28 @@ Chosen on dev data only (seed 11) and frozen in `frozen_settings.txt`. Change th
 These are the closest-slot numbers. With flat search (now in `uno.py`), seeds 8010-8015 gave exact 99%,
 reworded 97%, question 72%, control 2%, real 90% / 80%.
 
+v1.2 (joined key) on dev seed 11 tied v1.1: exact 100%, reworded 100%, question 81%, control 4%, real 90% / 80%.
+
+## Official benchmarks (held-out, 4 batches of 500 edits, frozen, gate set on the even edits, odd ones scored)
+
+| | Plain Qwen | v1.1 | v1.2 (bench gate) | v1.2 (handwritten gate) |
+|---|---|---|---|---|
+| CounterFact: new fact | 19.5% | 94.6% | 98.1% | 98.9% |
+| CounterFact: reworded | 23.4% | 23.5% | 62.1% | 82.1% |
+| CounterFact: unrelated left alone | 78.0% | 77.7% | 75.7% | 72.7% |
+| **CounterFact score** | **28.1%** | **45.5%** | **75.9%** | **83.2%** |
+| zsRE: new fact | 27.8% | 96.4% | 93.5% | 93.5% |
+| zsRE: reworded | 27.0% | 77.1% | 77.9% | 77.9% |
+| zsRE: unrelated (same as plain = untouched) | 30.6% | 30.6% | 30.6% | 30.6% |
+
+Edits 12000-13999 (freeze 6). Weak spot: two different facts about the same subject are hard to tell apart
+(the right one is nearest 53% of the time), though it is usually still among the 3 facts in the prompt.
+
 The gate sent every real-knowledge input to plain Qwen on all three seeds. Weak spot: on seed 8009 the gate turned
 away a third of the taught questions (47%).
 
 Tried and dropped: one LoRA adapter per slot (66% exact, real knowledge fell to 55%), blending slots, answering from
-the closest slot only (flat search won), the Qwen rephraser, typing text by key alone (the `?` rule works better for text; the type keys stay in `bank.py` for inputs
+the closest slot only (flat search won), a layer-difference key and a subject key from all 25 layers (the joined key won), the Qwen rephraser, typing text by key alone (the `?` rule works better for text; the type keys stay in `bank.py` for inputs
 without punctuation).
 
 ---

@@ -103,6 +103,9 @@ Chosen on dev data only (seed 11) and frozen in `frozen_settings.txt`. Change th
 The gate sent every real-knowledge input to plain Qwen on all three seeds. Weak spot: on seed 8009 the gate turned
 away a third of the taught questions (47%).
 
+Follow-up (seeds 8010-8015): searching all stored facts was as good or better than searching the closest slot on every
+seed (natural questions 72% vs 57%). The slots are not shown to help at this scale.
+
 Tried and dropped: one LoRA adapter per slot (66% exact, real knowledge fell to 55%), blending slots, the Qwen
 rephraser, typing text by key alone (the `?` rule works better for text; the type keys stay in `bank.py` for inputs
 without punctuation).

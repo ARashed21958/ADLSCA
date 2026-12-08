@@ -127,6 +127,37 @@
     </div>
   </section>
 
+  <!-- STATUS: WHAT UNO DOES AND WHAT IS MISSING -->
+  <section id="status" class="section">
+    <div class="wrap narrow">
+      <p class="eyebrow">Where Uno stands</p>
+      <h2 class="big">What Uno does today, and what is missing</h2>
+
+      <div class="card">
+        <h3>What it does today</h3>
+        <ul class="filelist">
+          <li><strong>Stores text by itself</strong>, no labels needed (keys, slots, pool, split, second pass).</li>
+          <li><strong>Tags every input</strong> with its type.</li>
+          <li><strong>Decides whether memory is relevant</strong> (the gate).</li>
+          <li><strong>Recalls the right fact.</strong> For questions, flat search has the right fact among the 3 it retrieves 98% of the time.</li>
+          <li><strong>Answers from it.</strong> 99% for exact wording, 97% reworded, 72% for natural questions (seeds 8010-8015).</li>
+          <li><strong>Protects old knowledge.</strong> Real knowledge is unchanged on every seed.</li>
+        </ul>
+      </div>
+
+      <div class="facts">
+        <p><strong>I would not call it complete yet.</strong> These parts are missing:</p>
+        <ul>
+          <li><strong>Forgetting or updating.</strong> If a fact changes, there is no way to replace the old one.</li>
+          <li><strong>Self-calibration.</strong> The gate still needs a few examples that I give it.</li>
+          <li><strong>Scale.</strong> I tested about 290 stored texts, not thousands.</li>
+          <li><strong>Real-world text.</strong> So far only invented, template-style facts.</li>
+          <li><strong>Saving.</strong> <code>store()</code> does not save automatically. You call <code>bank.save()</code> yourself.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- WHERE IT CAME FROM -->
   <section id="bank" class="section">
     <div class="wrap">

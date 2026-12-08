@@ -19,7 +19,7 @@ const UNO_METRICS = [
 // ---------- Slot bank vs. flat search, seeds 8010-8015 (Section 4 of the Uno report) ----------
 const FLAT_ARMS = [
   { name: "Slot bank (Uno v1.0)", color: "#24598f" },
-  { name: "Flat search",          color: "#a9b4c4" },
+  { name: "Flat search (v1.1)",   color: "#a9b4c4" },
 ];
 const FLAT_METRICS = [
   { name: "Taught fact, exact wording",                  short: "Exact",      values: [{v: 97.2, t: "97.2%"}, {v: 99.3, t: "99.3%"}] },
@@ -47,9 +47,21 @@ const METRICS = [
 // "pdf: null" shows "Report coming soon". Add a path such as "reports/ADLSCA_v4.6_Report.pdf" when a rewritten report is ready.
 const TIMELINE = [
   {
+    version: "Uno v1.1",
+    title: "Flat search replaces the closest slot",
+    tag: "Current", kind: "final",
+    summary: "Same keys, gate and prompts as v1.0, but the 3 facts now come from all stored facts. I changed it because flat search did as well or better than my slots on every seed.",
+    numbers: [
+      "Exact wording 99%, reworded 97%, natural question 72% (seeds 8010-8015)",
+      "Real knowledge unchanged: 90% statements, 80% questions",
+      "These seeds were also used to choose v1.1",
+    ],
+    pdf: "reports/ADLSCA_Uno_v1.1_Technical_Report.pdf",
+  },
+  {
     version: "Uno v1.0",
     title: "A memory bank on a language model",
-    tag: "Final system", kind: "final",
+    tag: "Report",
     summary: "Uno puts the memory bank on top of a language model, Qwen2.5-0.5B. Text becomes a key, and the bank sorts the keys into slots on its own. A gate then decides: if the question is close to something stored, the model answers from the 3 nearest stored facts. If not, the plain model answers alone, so what it already knows is untouched.",
     numbers: [
       "Taught fact, exact wording: 96% (plain model about 2%)",

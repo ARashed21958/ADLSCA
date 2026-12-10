@@ -243,3 +243,22 @@ background-image: radial-gradient(1.5px 1.5px at 8% 12%, #fff 50%, transparent 5
 
 .night-scene { height: auto; aspect-ratio: 1200 / 270; min-height: 190px; }
 .night-scene svg { position: absolute; inset: 0; }
+
+
+/* ---------- photo-style scenes + coming-soon section ---------- */
+.night-scene .scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.next-sec { padding-top: 0; }
+.sky-banner { position: relative; aspect-ratio: 2800 / 720; min-height: 240px; overflow: hidden; margin-bottom: 36px; background: #1b2750; }
+.sky-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.sky-banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(transparent, rgba(255,255,255,0.0)); pointer-events: none; }
+.soon { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; padding: 18px 34px 20px; border-radius: 16px; background: rgba(12,18,44,0.46); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.18); }
+.soon-badge { display: inline-block; font: 700 12px var(--sans); letter-spacing: 0.22em; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; background: #ffd23f; color: #1c2530; }
+.soon h2 { color: #fff; margin: 10px 0 0; font-size: clamp(26px, 4vw, 46px); border: 0; padding: 0; margin-left: 0; text-shadow: 0 2px 12px rgba(0,0,0,0.35); }
+.sb-label { position: absolute; top: 9%; font: 700 clamp(11px, 1.3vw, 15px) var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: #fff; padding: 5px 14px; border-radius: 20px; background: rgba(12,18,44,0.38); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sb-label.left { left: 4%; } .sb-label.right { right: 4%; }
+.soon-chip { display: inline-block; font: 700 11px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; padding: 2px 9px; border-radius: 20px; background: #ffd23f; color: #1c2530; margin-right: 6px; }
+.release::before { content: ""; display: block; height: 6px; }
+.dawn-card::before { background: linear-gradient(90deg, #26325e, #8a6fa6, #f3a98a, #ffd38a); }
+.day-card::before { background: linear-gradient(90deg, #2b86dc, #7cc4f5, #ffe08a); }
+.release-body h3 { margin-top: 8px; }
+@media (max-width: 720px) { .soon { padding: 12px 18px 14px; top: 46%; width: 86%; } .sb-label { display: none; } }

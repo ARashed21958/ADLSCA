@@ -16,7 +16,8 @@ Idea and design: Ahmed H. Rashed.
 |---|---|
 | `encoder.py` | Text to key. Always Qwen2.5-0.5B. Loads once on import. |
 | `bank.py` | The bank: slots, the pool, pool decay, split, the second pass (`settle`), types, save/load. |
-| `uno.py` | The system: `store()`, `calibrate()`, `answer()`. |
+| `uno.py` | The system: `store()`, `calibrate()`, `answer()`, and the memory functions (v1.3). |
+| `memory.json` | Made by `uno.save()`: stored facts, gate, gate examples, rules. Delete it (or `uno.clear()`) to forget. |
 | `tmean.pt` | The saved centring mean. **Never delete, change or regenerate it.** Every key depends on it. |
 | `bank_state.pt` | The saved bank (made by `bank.save()`). Delete it for an empty bank. |
 | `frozen_settings.txt` | The settings, written down before every final run. |
@@ -63,6 +64,43 @@ leave to plain Qwen. For questions and for everything else separately, it picks 
 **`bank.add(text)`** your original: returns the closest slot (or -1) and stores the text.
 
 **`bank.save()` / `bank.load()`**: `bank.load()` runs on import.
+
+---
+
+## Memory (v1.3 "Nightingale")
+
+v1.3, named **Nightingale**, adds memory around the bank, like the brain: short-term memory (the last few messages), long-term memory
+(the bank) and rules (standing instructions, a skill memory next to the fact memory).
+**The key, gate, search and `answer()` are not changed: the benchmark results are the same as v1.2**
+(dev seed 11 checked again: 100 / 100 / 81 / 4 / 90 / 80). The memory functions were tested by hand in the chatbot
+(`..\Uno Chat\chat.py`), not on a benchmark.
+
+**`uno.remember(text, question=None, teach=True, episode=False)`** stores one fact and resets the gate. Its start (no last word)
+and `question` become gate examples; `teach=False` stores it without making it a gate example; `episode=True` stores
+it as a chat memory instead of a fact (used by `consolidate()`).
+The gate is only reset if `calibrate()` ran once before (it reuses its `real` examples).
+
+**`uno.hear(said, replied, used)`** adds one exchange to short-term memory (`uno.recent`, the last `SHORT = 6` messages).
+Every 6 messages, `consolidate()` moves them to the bank as **episodes**:
+`The user said "..." and Uno answered "...".` Short small talk ("yes?", "ok thanks") is skipped, and so are exchanges
+answered from memory (`used=True`): they add nothing new, and storing them copied wrong answers back.
+Episodes are kept apart from stated facts (like the brain's episodic vs. fact memory): the prompt gets the 3 nearest
+facts plus the 1 nearest episode, so chat lines cannot push the facts out. With no episodes (all the benchmarks)
+Uno behaves exactly as v1.2. Episodes are not gate examples: using chat lines as examples let every question through.
+
+**`uno.add_rule(rule)` / `uno.stop_rules(text)`**: a rule ("reply in one word until i say enough") goes into every
+prompt until its stop word is said. Rules are not searched by distance like facts.
+
+**`uno.save()` / `uno.load()` / `uno.clear()`**: memory to and from `memory.json` (or a path you give).
+The bank is rebuilt from the saved facts. `load()` does not run on import, so tests always start empty.
+
+```python
+import uno
+uno.load()                       # memory from last time
+uno.remember("My dog is called Rex.", question="What is my dog called?")
+print(uno.answer("What is my dog called?"))
+uno.hear("What is my dog called?", "Rex")
+```
 
 ---
 

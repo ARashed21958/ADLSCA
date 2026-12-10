@@ -70,3 +70,43 @@ and does not lose 10+ on any zsRE metric; otherwise tie -> keep the simpler old 
 Script: bench/edit_bench_joined.py + bench/joined_key.py (AI-written, scratch). No setting changes after seeing a held-out batch.
 FREEZE 6 RESULT (2026-12-08): CF score uno 45.5+-0.6, uno_j 75.9+-0.2, uno_j_hw 83.2+-0.7 (won 4/4 batches);
 zsRE uno 96.4/77.1/30.6, uno_j 93.5/77.9/30.6 (worst loss 2.9). Passed -> joined key put in uno.py as v1.2.
+
+==== FREEZE 7: Uno v1.3 memory through the chatbot (written 2026-12-10, BEFORE any run on seeds 8100-8104) ====
+Measures v1.3 memory (remember, short-term memory + consolidation every 6 messages, rules, save/load) as used by
+Uno Chat\chat.py (Qwen2.5-0.5B-Instruct answers; keys and gate unchanged from v1.2). Nothing in uno.py or chat.py was
+changed after the dev run (seed 11 used only to check the test script; it scored facts 33%, control 100%).
+Per seed (random.Random(seed)): 6 of 8 first-person fact templates with invented names ("my dog is called X"),
+session 1 = 12 messages (greeting, the 6 facts, 3 chat lines, "what is A plus B?", "thanks");
+RESTART (uno.load from the file: short-term memory and unmoved messages are lost, as in real use);
+session 2 = the 6 fact questions mixed with 8 real questions (not in chat.REAL), "what sum did I ask you to work out?",
+a rule "reply in one word until i say enough" + 3 questions + "enough", then a correction "no, <fact with new name>"
+and its question.
+Arms: plain (same chat model and system line, no memory, no history) and v1.3 (chat.handle).
+Scores: facts = reply contains the invented name; control = reply contains the known answer; memory-use rates;
+sum = both numbers in the reply; rule = reply <= 3 words; stop = rule removed by "enough";
+correction = new name given / old name gone.
+Claims, decided now: v1.3 "remembers across a restart" only if its fact score beats plain by 10+ points (mean of 5 seeds);
+"does not damage real knowledge" only if its control score is within 10 points of plain. Other scores reported as measured.
+Held-out: seeds 8100-8104, each run once, reported as they come.
+Script: bench/chat_memory_test.py (AI-written, scratch). No changes after seeing a held-out seed.
+FREEZE 7 RESULT (2026-12-10, seeds 8100-8104, mean +- SE): facts after restart plain 0.0, v1.3 33.3+-5.3 (memory used 86.7+-6.2);
+control plain 87.5, v1.3 95.0+-5.0 (memory used 2.5+-2.5); sum recall 0/5 both; rule <= 3 words 100%, stop word 5/5;
+correction new name 1/5, old name gone 4/5. Claims: remembers across restart YES (+33.3); no damage to real knowledge YES.
+Diagnosis after the run (no tuning): consolidated question/answer lines sit closer to later questions than the stated facts
+and repeat the bot's own wrong answers; lowercase chat facts have no capitalised subject. Next: Phase 2b finder, no echo consolidation.
+
+==== FREEZE 8: v1.3 memory fix, facts and chat episodes kept apart (written 2026-12-10, BEFORE any run on seeds 8105-8109) ====
+Change (in uno.py, still v1.3): chat memories moved from short-term memory are "episodes", searched apart from stated facts.
+The prompt gets the K=3 nearest facts plus the 1 nearest episode; the gate uses the nearest of both. Exchanges answered
+from memory are not moved to the bank (nothing new; storing them copied wrong answers back). With no episodes (all
+benchmarks) uno.py behaves exactly as v1.2: dev seed 11 own test 100/100/81/4/90/80, gates 1.090/1.093 (checked).
+Chosen from the Freeze 7 diagnosis only; dev seeds 11-13 used to check the code (facts 67/33/83%), nothing tuned on them.
+Test: bench/chat_memory_test.py exactly as FREEZE 7, with two memory arms on the SAME seeds:
+  old = Freeze 7 behaviour (episodes stored as facts, memory-answered exchanges moved) - reproduced Freeze 7 dev seed 11 exactly;
+  v13 = the fix.  Plus the plain arm.
+Decision: the fix stays in v1.3 only if v13 beats old on facts after restart by 10+ points (mean of 5 seeds) and its control
+score is within 10 points of plain; otherwise it is reverted (tie -> simpler old behaviour).
+Held-out: seeds 8105-8109, each run once, reported as they come. No changes after seeing a held-out seed.
+FREEZE 8 RESULT (2026-12-10, seeds 8105-8109, mean +- SE): facts after restart old 23.3+-6.7, v13 50.0+-7.5 (diff +26.7+-6.7,
+v13 better on 5/5 seeds); memory used 90.0 / 83.3; control plain 87.5, old 100.0, v13 95.0+-5.0 (memory used old 10.0, v13 5.0);
+sum 0/5 both; rule 100% and stop 5/5 both; correction new 2/5 both. Passed -> the fix stays in uno.py (v1.3).

@@ -308,3 +308,17 @@ background-image: radial-gradient(1.5px 1.5px at 8% 12%, #fff 50%, transparent 5
 .lvl .bird { margin: 0 0 8px; }
 @media (max-width: 980px) { .ladder { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .ladder { grid-template-columns: 1fr; } }
+
+
+/* LEVEL SECTIONS (Dawn, DayBreak) + SUB-LEVELS */
+.lvl-sec{padding:0 0 56px}
+.lvl-banner{position:relative;height:clamp(260px,28vw,400px);overflow:hidden;margin-bottom:34px}
+.lvl-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.lvl-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(10,14,24,.55))}
+.lvl-banner .soon{position:absolute;left:0;right:0;bottom:22px;z-index:2;text-align:center;padding:0 16px}
+.lvl-banner .soon h2{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);margin:8px 0 0}
+.lvl-sec .card{margin-top:18px}
+.sub-card{border-style:dashed}
+.lvl .sub{margin:10px 0 0;font-size:.82rem;font-weight:600}
+.lvl .sub span{display:inline-block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-right:6px}
+.lvl .sub.none{font-weight:400;opacity:.7}

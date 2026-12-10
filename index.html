@@ -15,7 +15,8 @@
     <nav aria-label="Sections">
       <a href="#story">Story</a>
       <a href="#uno">Uno</a>
-      <a href="#timeline">Timeline</a>
+      <a href="#next">Next</a>
+<a href="#timeline">Timeline</a>
       <a href="#code">Code</a>
     </nav>
   </div>
@@ -57,17 +58,19 @@
   </section>
 
   <!-- UNO REPORT -->
-  <section id="uno" class="section alt">
+  <section id="uno" class="section night">
+<svg class="moon" viewBox="0 0 60 60" aria-hidden="true"><path d="M40 6a26 26 0 1 0 14 40A22 22 0 0 1 40 6z" fill="#f4e7b8"/></svg>
     <div class="wrap">
-      <p class="eyebrow">Featured report</p>
-      <h2 class="big">ADLSCA Uno v1.2 Technical Report</h2>
-      <p class="lead">Uno turns text into a key and checks with a gate whether an input is close to something stored. If it is, the 3 nearest stored facts go into the prompt. If not, the plain model answers alone. Since v1.1 the slots no longer choose the facts. Since v1.2 the key joins what is said with who it is about, which took the standard CounterFact test from <strong>45.5%</strong> (v1.1) to <strong>83.2%</strong>, against 28.1% for the plain model, with no weights changed.</p>
+      <p class="eyebrow">Featured report · v1.3 “Nightingale”</p>
+      <h2 class="big">ADLSCA Uno v1.3 “Nightingale” Technical Report</h2>
+      <p class="lead">Uno turns text into a key and checks with a gate whether an input is close to something stored. If it is, the 3 nearest stored facts go into the prompt. If not, the plain model answers alone. Since v1.2 the key joins what is said with who it is about, which took the standard CounterFact test from <strong>45.5%</strong> to <strong>83.2%</strong>, against 28.1% for the plain model, with no weights changed. v1.3, which I named Nightingale, adds memory around the bank: a short-term memory, rules, and saving to a file. Retrieval and every benchmark result are unchanged from v1.2.</p>
 
       <ol class="steps">
         <li><strong>Key.</strong> Every text becomes a key: the model's hidden states (what is said) joined with a key for who it is about (v1.2).</li>
         <li><strong>Bank.</strong> Keys form, split and settle into slots with no labels, to organise memory.</li>
         <li><strong>Gate.</strong> Is the input close to a stored fact? If not, the plain model answers.</li>
         <li><strong>Answer.</strong> The 3 nearest of all stored facts go into the prompt and the model answers from them.</li>
+<li><strong>Remember (v1.3).</strong> The last 6 messages are kept short-term and moved into the bank every 6. Rules apply until their stop word. Everything can be saved and loaded.</li>
       </ol>
 
       <div class="stats four">
@@ -76,10 +79,22 @@
         <div class="stat"><span class="num">99%</span><span class="lbl">Taught facts, exact wording<br>(reworded 97%, questions 72%)</span></div>
         <div class="stat"><span class="num">90<small> / </small>80%</span><span class="lbl">Real knowledge, statements / questions: unchanged</span></div>
       </div>
-      <p class="small muted">CounterFact and zsRE: fresh held-out edits 12000-13999 in 4 batches of 500, each run once, with the gate set on 20 handwritten inputs. This is a 0.5B model, so the numbers are not comparable to published ones from larger models. Invented facts: seeds 8010-8015, the flat-search arm of v1.1 (v1.2 tied it on the development seed); no fresh seeds remain for a separate run.</p>
+      <p class="small muted">CounterFact and zsRE: fresh held-out edits 12000-13999 in 4 batches of 500, each run once, with the gate set on 20 handwritten inputs. This is a 0.5B model, so the numbers are not comparable to published ones from larger models. Invented facts: seeds 8010-8015, the flat-search arm of v1.1 (v1.2 and v1.3 tied it on the development seed); no fresh seeds remain for a separate run.</p>
+
+<div class="card">
+<h3>New in v1.3: memory around the bank (first chat test)</h3>
+<p class="muted small">A scripted chat with a 0.5B chat model on 5 fresh seeds (8105-8109): 6 invented facts stated in session 1, a restart, then questions in session 2. This was measured after fixing a problem found in an earlier test (recall was 23.3% before the fix).</p>
+<div class="stats four">
+<div class="stat"><span class="num">50.0%</span><span class="lbl">Stated facts recalled after a restart<br>(plain chat model 0.0%)</span></div>
+<div class="stat"><span class="num">95.0%</span><span class="lbl">Real questions answered<br>(plain chat model 87.5%)</span></div>
+<div class="stat"><span class="num">100%</span><span class="lbl">Rules followed, 5 of 5 ended by their stop word</span></div>
+<div class="stat"><span class="num">0 of 5</span><span class="lbl">Earlier chat questions recalled<br>(corrections: 2 of 5)</span></div>
+</div>
+<p class="small muted">Half of the stated facts are still missed, mostly because the small chat model answers from its own guesses. Earlier chat questions are not recalled and corrections do not yet replace old facts. The benchmarks above did not change, because with no chat episodes v1.3 behaves exactly like v1.2.</p>
+</div>
 
       <div class="card chart-card">
-<h3>Uno v1.2 on CounterFact and zsRE (held-out edits 12000-13999)</h3>
+<h3>CounterFact and zsRE, Uno v1.2 (unchanged in v1.3; held-out edits 12000-13999)</h3>
 <p class="muted small">CounterFact is a standard test of whether a model learns a new fact, still gets reworded versions of it, and leaves unrelated prompts alone. The score is the harmonic mean of those three. Higher is better. Hover over or tap a bar to see its exact value.</p>
 <div class="legend" id="legend-cf"></div>
 <div class="chart" id="chart-cf" role="img" aria-label="Bar chart of CounterFact results for plain Qwen, Uno v1.1 and Uno v1.2 with two gates."></div>
@@ -134,12 +149,12 @@
 
       <div class="card pdf-card">
         <div class="pdf-actions">
-          <a class="btn primary" href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" download>Download PDF</a>
-          <a class="btn" href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>
+          <a class="btn primary" href="reports/ADLSCA_Uno_v1.3_Technical_Report.pdf" download>Download PDF</a>
+          <a class="btn" href="reports/ADLSCA_Uno_v1.3_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>
         </div>
-        <p class="small muted mobile-note">On some phones the PDF can't be shown inside the page. If you see a blank box, use <a href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>.</p>
-        <object class="pdf-frame" data="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf#view=FitH" type="application/pdf" aria-label="ADLSCA Uno v1.2 Technical Report PDF">
-          <p class="pdf-fallback">Your browser can't show the PDF here. <a href="reports/ADLSCA_Uno_v1.2_Technical_Report.pdf" download>Download the Uno report</a> instead.</p>
+        <p class="small muted mobile-note">On some phones the PDF can't be shown inside the page. If you see a blank box, use <a href="reports/ADLSCA_Uno_v1.3_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>.</p>
+        <object class="pdf-frame" data="reports/ADLSCA_Uno_v1.3_Technical_Report.pdf#view=FitH" type="application/pdf" aria-label="ADLSCA Uno v1.3 Technical Report PDF">
+          <p class="pdf-fallback">Your browser can't show the PDF here. <a href="reports/ADLSCA_Uno_v1.3_Technical_Report.pdf" download>Download the Uno report</a> instead.</p>
         </object>
       </div>
     </div>
@@ -160,6 +175,7 @@
           <li><strong>Recalls the right fact.</strong> For questions, flat search has the right fact among the 3 it retrieves 98% of the time.</li>
           <li><strong>Answers from it.</strong> 99% for exact wording, 97% reworded, 72% for natural questions (seeds 8010-8015).</li>
           <li><strong>Protects old knowledge.</strong> Real knowledge is unchanged on every seed.</li>
+<li><strong>Remembers a conversation (v1.3).</strong> Short-term memory, rules that last until a stop word, and saving and loading. In my first fixed chat test, facts stated before a restart were recalled 50% of the time (plain chat model 0%).</li>
 <li><strong>Passes standard knowledge-edit tests.</strong> CounterFact score 83.2% against 28.1% for the plain model, and zsRE new facts 93.5% against 27.8%, with no weights changed.</li>
         </ul>
       </div>
@@ -172,14 +188,15 @@
           <li><strong>Scale.</strong> I tested about 290 stored texts, not thousands.</li>
           <li><strong>Real-world text.</strong> So far only invented, template-style facts.</li>
 <li><strong>Two facts about one subject.</strong> The key finds who a fact is about, but two facts about the same subject are hard to tell apart.</li>
-          <li><strong>Saving.</strong> <code>store()</code> does not save automatically. You call <code>bank.save()</code> yourself.</li>
+          <li><strong>Chat recall.</strong> Half of the facts stated in chat are still missed, earlier chat questions are not recalled, and corrections do not replace the old fact yet.</li>
+<li><strong>Saving.</strong> Fixed in v1.3: <code>uno.save()</code> and <code>uno.load()</code> keep facts, gate and rules across restarts. A plain <code>store()</code> still does not save by itself.</li>
         </ul>
       </div>
 
       <p>Every gap, how I know about it, and my plan for fixing each one are in a companion report.</p>
       <div class="pdf-actions">
-        <a class="btn primary" href="reports/ADLSCA_Uno_v1.2_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Read the limits and roadmap</a>
-        <a class="btn" href="reports/ADLSCA_Uno_v1.2_Limits_and_Roadmap.pdf" download>Download PDF</a>
+        <a class="btn primary" href="reports/ADLSCA_Uno_v1.3_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Read the limits and roadmap</a>
+        <a class="btn" href="reports/ADLSCA_Uno_v1.3_Limits_and_Roadmap.pdf" download>Download PDF</a>
       </div>
     </div>
   </section>
@@ -215,7 +232,70 @@
     </div>
   </section>
 
-  <!-- TIMELINE -->
+  <!-- WHAT COMES NEXT -->
+<section id="next" class="section next">
+<div class="wrap">
+<p class="eyebrow">What comes next</p>
+<h2 class="big">Dawn and DayBreak</h2>
+<p class="lead">Uno is the research prototype. I have named the two releases it is heading for: a light one that runs anywhere, and a heavy one with everything. <strong>Neither exists yet.</strong> The conditions below are a starting proposal, and nothing is renamed until a version meets them. Each step will be checked like Uno's results: settings frozen first, one run on fresh data, and a gain only counts if it is 10 points or more.</p>
+
+<div class="step-strip">
+<span class="pill now">v1.3 Nightingale · now</span><span class="arrow">→</span><span class="pill">v1.4 · next step</span><span class="arrow">→</span><span class="pill dawn">Dawn · v1.4 or v1.5</span><span class="arrow">→</span><span class="pill day">DayBreak · v2</span>
+</div>
+
+<div class="release-grid">
+<article class="release dawn-card">
+<svg class="scene" viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26325e"/><stop offset="0.55" stop-color="#8a6fa6"/><stop offset="0.85" stop-color="#f3a98a"/><stop offset="1" stop-color="#ffd9a6"/></linearGradient>
+<radialGradient id="dawnGlow"><stop offset="0" stop-color="#fff0c2" stop-opacity="0.9"/><stop offset="1" stop-color="#fff0c2" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="400" height="130" fill="url(#dawnSky)"/>
+<circle cx="60" cy="22" r="1.4" fill="#fff"/><circle cx="130" cy="14" r="1.1" fill="#fff"/><circle cx="310" cy="26" r="1.3" fill="#fff"/><circle cx="360" cy="12" r="1" fill="#fff"/><circle cx="240" cy="10" r="1" fill="#fff"/>
+<circle cx="200" cy="112" r="70" fill="url(#dawnGlow)"/>
+<circle cx="200" cy="112" r="30" fill="#ffd98a"/>
+<path d="M0 130V108Q70 92 140 106T270 104T400 100V130Z" fill="#1f2748"/>
+</svg>
+<div class="release-body">
+<p class="tag">Planned · v1.4 or v1.5 · the light version</p>
+<h3>ADLSCA Dawn</h3>
+<p>Small enough to run anywhere: an ordinary computer without a GPU, one small model for keys and answers, few dependencies, and nothing downloaded or rebuilt at start. The core memory is there: remember, update and forget facts, short-term memory, rules, saving and loading, and never damaging what the model knows.</p>
+<p class="small muted"><strong>Named Dawn when</strong> it passes the chat test and the updating and forgetting tests on fresh data, with CounterFact, zsRE and the development seed no worse than v1.3, and with start time, memory use and answer time measured on a CPU.</p>
+</div>
+</article>
+
+<article class="release day-card">
+<svg class="scene" viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa8ee"/><stop offset="0.7" stop-color="#a9dcff"/><stop offset="1" stop-color="#fff2c0"/></linearGradient>
+</defs>
+<rect width="400" height="130" fill="url(#daySky)"/>
+<g stroke="#ffc42e" stroke-width="3" stroke-linecap="round"><path d="M300 12v-8M300 74v8M262 43h-8M338 43h8M273 16l-6-6M327 70l6 6M327 16l6-6M273 70l-6 6"/></g>
+<circle cx="300" cy="43" r="22" fill="#ffd23f"/>
+<ellipse cx="90" cy="38" rx="30" ry="8" fill="#fff" opacity="0.9"/><ellipse cx="110" cy="31" rx="20" ry="8" fill="#fff" opacity="0.9"/><ellipse cx="190" cy="62" rx="26" ry="6" fill="#fff" opacity="0.8"/>
+<path d="M0 130V104Q80 84 160 100T300 96T400 92V130Z" fill="#4f9d7a"/>
+<path d="M0 130V118Q100 104 200 116T400 112V130Z" fill="#3b8564"/>
+</svg>
+<div class="release-body">
+<p class="tag">Planned · v2 · the full version</p>
+<h3>ADLSCA DayBreak</h3>
+<p>Everything Dawn does, and everything the memory could do: a bigger answering model, a gate that sets itself, slots used as an index for very large banks, real documents and questions that need two facts, other languages, and other kinds of input feeding the same bank (images first). Rules that stay when used and fade when not. It needs a GPU.</p>
+<p class="small muted"><strong>Not started.</strong> It depends on updating, forgetting and scale working first (see the roadmap), then a better reader, a self-setting gate, and real text.</p>
+</div>
+</article>
+</div>
+
+<div class="card step-card">
+<h3>The step in between: v1.4</h3>
+<p>The rest of what the chat test found: a subject finder that also works on lowercase chat, corrections that replace the old fact, and recall of earlier chat questions. <strong>Goal:</strong> recall after a restart up 10 points or more from v1.3's 50% on fresh seeds, with real questions and benchmarks unchanged.</p>
+<div class="pdf-actions">
+<a class="btn primary" href="reports/ADLSCA_Uno_v1.3_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Read the full roadmap</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- TIMELINE -->
   <section id="timeline" class="section alt">
     <div class="wrap narrow">
       <p class="eyebrow">How it got here</p>
@@ -237,7 +317,8 @@
       <ul class="filelist">
         <li><code>encoder.py</code>: text to key, from Qwen2.5-0.5B</li>
         <li><code>bank.py</code>: the bank (slots, pool, split, second pass, save and load)</li>
-        <li><code>uno.py</code>: <code>store()</code>, <code>calibrate()</code> and <code>answer()</code>, and the joined key (sentence key plus subject key)</li>
+        <li><code>uno.py</code>: <code>store()</code>, <code>calibrate()</code> and <code>answer()</code>, the joined key, and the v1.3 memory functions (<code>remember()</code>, <code>hear()</code>, <code>add_rule()</code>, <code>save()</code>, <code>load()</code>)</li>
+<li><code>memory.json</code>: made by <code>uno.save()</code>; holds saved facts, gate and rules</li>
         <li><code>example.py</code>: the short example below</li>
         <li><code>frozen_settings.txt</code>: the settings, written down before each final run</li>
         <li><code>tmean.pt</code>: the saved centring mean. Every key depends on it, so it is never changed.</li>

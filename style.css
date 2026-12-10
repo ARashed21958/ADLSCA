@@ -240,3 +240,6 @@ background-image: radial-gradient(1.5px 1.5px at 8% 12%, #fff 50%, transparent 5
 .release .scene { height: 190px; }
 @media (max-width: 720px) { .night-scene { height: 190px; } .night::before { top: 180px; } .release .scene { height: 170px; } }
 @media (prefers-reduced-motion: reduce) { .tw, .note { animation: none; } }
+
+.night-scene { height: auto; aspect-ratio: 1200 / 270; min-height: 190px; }
+.night-scene svg { position: absolute; inset: 0; }

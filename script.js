@@ -67,9 +67,9 @@ const ZSRE_ROWS = [
 const TIMELINE = [
 {
 version: "Uno v1.3",
-title: "First Light (the Nightingale): memory around the bank",
+title: "First Light, sub-level Nightingale: memory around the bank",
 tag: "Current", kind: "final",
-summary: "This is level 1 of the ladder, First Light, and its bird is the Nightingale. Retrieval, the gate and the answer step are unchanged from v1.2; v1.3 adds memory around them, following how I think of the brain: a short-term memory of the last 6 messages that moves into the bank every 6, rules that apply until their stop word, and saving and loading. Chat memories are kept as episodes, apart from stated facts.",
+summary: "This is the Nightingale sub-level of level 1, First Light. Retrieval, the gate and the answer step are unchanged from v1.2; v1.3 adds memory around them, following how I think of the brain: a short-term memory of the last 6 messages that moves into the bank every 6, rules that apply until their stop word, and saving and loading. Chat memories are kept as episodes, apart from stated facts.",
 numbers: [
 "Benchmarks unchanged from v1.2: CounterFact score 83.2%, zsRE new facts 93.5%",
 "First chat test (seeds 8105-8109): stated facts recalled after a restart 50.0% (plain 0.0%), real questions 95.0% (plain 87.5%), rules 100%",

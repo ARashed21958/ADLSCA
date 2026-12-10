@@ -66,9 +66,22 @@ const ZSRE_ROWS = [
 // "pdf: null" shows "Report coming soon". Add a path such as "reports/ADLSCA_v4.6_Report.pdf" when a rewritten report is ready.
 const TIMELINE = [
 {
+version: "Uno v1.3",
+title: "Nightingale: memory around the bank",
+tag: "Current", kind: "final",
+summary: "I named this version Nightingale. Retrieval, the gate and the answer step are unchanged from v1.2; v1.3 adds memory around them, following how I think of the brain: a short-term memory of the last 6 messages that moves into the bank every 6, rules that apply until their stop word, and saving and loading. Chat memories are kept as episodes, apart from stated facts.",
+numbers: [
+"Benchmarks unchanged from v1.2: CounterFact score 83.2%, zsRE new facts 93.5%",
+"First chat test (seeds 8105-8109): stated facts recalled after a restart 50.0% (plain 0.0%), real questions 95.0% (plain 87.5%), rules 100%",
+"Still open: half of chat facts missed, earlier chat questions not recalled (0 of 5), corrections do not replace old facts yet",
+"Tested by a scripted chat on a 0.5B chat model, not on a standard benchmark",
+],
+pdf: "reports/ADLSCA_Uno_v1.3_Technical_Report.pdf",
+},
+{
 version: "Uno v1.2",
 title: "Keys that know who a fact is about",
-tag: "Current", kind: "final",
+tag: "Report",
 summary: "Same memory and gate as v1.1, but each key now joins what is said with who it is about. Reworded facts finally reach the memory, which was the weak spot on CounterFact. I froze the settings before the held-out run and ran each batch once.",
 numbers: [
 "CounterFact score 83.2% (handwritten gate) and 75.9% (bench gate), against 45.5% for v1.1 and 28.1% for the plain model",

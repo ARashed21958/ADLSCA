@@ -1,5 +1,7 @@
 # ADLSCA Uno - how to use it
 
+**Release: Nightingale (v1.3.2)**, the better base of the First Light stage.
+
 Uno is a memory bank that sits on top of a language model (Qwen2.5-0.5B).
 Text goes in, becomes a key, and the bank groups it into "slots" of memory on its own: slots form, split and settle
 without labels. To answer, a gate checks whether the input is close to anything stored. If it is, the 3 nearest
@@ -67,9 +69,9 @@ leave to plain Qwen. For questions and for everything else separately, it picks 
 
 ---
 
-## Memory (v1.3 "Nightingale")
+## Memory (v1.3)
 
-v1.3, named **Nightingale**, adds memory around the bank, like the brain: short-term memory (the last few messages), long-term memory
+v1.3 adds memory around the bank, like the brain: short-term memory (the last few messages), long-term memory
 (the bank) and rules (standing instructions, a skill memory next to the fact memory).
 **The key, gate, search and `answer()` are not changed: the benchmark results are the same as v1.2**
 (dev seed 11 checked again: 100 / 100 / 81 / 4 / 90 / 80). The memory functions were tested by hand in the chatbot
@@ -87,6 +89,20 @@ answered from memory (`used=True`): they add nothing new, and storing them copie
 Episodes are kept apart from stated facts (like the brain's episodic vs. fact memory): the prompt gets the 3 nearest
 facts plus the 1 nearest episode, so chat lines cannot push the facts out. With no episodes (all the benchmarks)
 Uno behaves exactly as v1.2. Episodes are not gate examples: using chat lines as examples let every question through.
+
+**v1.3.2 (Nightingale) changes (Freeze 9):**
+- Episodes keep only the user's words (`The user asked "..."` / `The user said "..."`), never Uno's answers: its
+  made-up answers used to come back as memories. Anything already stored as a fact is not stored again.
+- The gate looks at facts only; episodes are added to the prompt once a question passes. (Stored chat questions
+  let general questions through the gate.)
+- **Corrections replace the old fact:** a new fact with the same words but a new last word ("my dog is called Rex"
+  after "my dog is called Torol", also "no, ...") removes the old one. `uno.replaced` lists what was replaced.
+  The rule is narrow on purpose: "elsa is nice" vs "elsa is mean" is not caught yet.
+- **`uno.forget(text)`** removes a stored fact or episode and rebuilds the bank (short-term memory and rules stay).
+- **One copy of Qwen:** `encoder.py` loads the model once and `uno.py` answers with it when the names match (about 1 GB less GPU memory).
+
+On the frozen chat test (seeds 8110-8114, against v1.3 with the same chat front end): corrections 20% -> 80%,
+facts after a restart 80.0% -> 86.7%, real questions 85.0% (plain model 87.5%). Benchmarks and dev seed 11 unchanged.
 
 **`uno.add_rule(rule)` / `uno.stop_rules(text)`**: a rule ("reply in one word until i say enough") goes into every
 prompt until its stop word is said. Rules are not searched by distance like facts.

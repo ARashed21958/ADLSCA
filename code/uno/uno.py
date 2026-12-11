@@ -12,15 +12,20 @@ from encoder import encode
 #store(texts) puts texts in the bank
 #calibrate(taught, real) sets the gate
 #answer(text) uses the bank if its close, if not plain qwen
-#memory (v1.3 nightingale): remember(text) one fact, hear(said, replied) short-term memory, add_rule(rule) standing instructions,
+#memory (v1.3): remember(text) one fact, hear(said, replied) short-term memory, add_rule(rule) standing instructions,
 #save() / load() so it all lasts after a restart, clear() forgets everything
+#v1.3.2 nightingale: episodes keep only the users words, corrections replace the old fact (forget), one copy of qwen
 
 name = "Qwen/Qwen2.5-0.5B"   #change the model here
 K = 3                         #facts per prompt
 gate = {"question": 9999, "other": 9999}   #set by calibrate
-tokenizer = AutoTokenizer.from_pretrained(name);
-tokenizer.pad_token = tokenizer.eos_token;
-model = AutoModelForCausalLM.from_pretrained(name).to("cuda").eval();
+if name == encoder.name:
+    tokenizer = encoder.tokenizer;   #same model as the encoder, so share its copy (saves about 1 GB)
+    model = encoder.lm;
+else:
+    tokenizer = AutoTokenizer.from_pretrained(name);
+    tokenizer.pad_token = tokenizer.eos_token;
+    model = AutoModelForCausalLM.from_pretrained(name).to("cuda").eval();
 
 
 def typ(text):
@@ -136,14 +141,11 @@ def store(texts):
 
 
 def distance(text):
-    #distance to the nearest fact or episode (joined key for both types)
-    key = joined_key([text])[0]
-    best = 9999
-    if fact_keys is not None:
-        best = (fact_keys - key).norm(dim=1).min().item()
-    if ep_keys is not None:
-        best = min(best, (ep_keys - key).norm(dim=1).min().item())   #no episodes = same as v1.2
-    return best
+    #distance to the nearest fact (joined key for both types)
+    #episodes dont count: stored chat questions let other general questions through the gate
+    if fact_keys is None:
+        return 9999
+    return (fact_keys - joined_key([text])[0]).norm(dim=1).min().item()
 
 def calibrate(taught, real):
     # INPUT : taught = texts the bank should answer, real = texts for plain qwen
@@ -192,14 +194,90 @@ def small_talk(text):
     return len(words) < 4 and words[0].strip(",.!?") in SMALL_TALK
 
 
+CORRECT = set("no nope nah actually wrong not".split())   #words that start a correction
+replaced = []   #facts the last remember() replaced (for showing it)
+
+
+def core(text):
+    # INPUT : a stored text, maybe wrapped like  The user said: "no, my dog is called Rex".
+    # OUTPUT: its words, lowercase, without the wrapper and leading correction words
+    if text.count("\"") >= 2:
+        text = text[text.index("\"") + 1:text.rindex("\"")]
+    words = [];
+    for w in text.lower().replace(",", " ").split():
+        w = w.strip(".!?")
+        if len(w) > 0:
+            words.append(w)
+    while len(words) > 0 and words[0] in CORRECT:
+        words = words[1:]
+    return words
+
+
+def same_but_last(a, b):
+    #same fact with a new value: same words except the last one ("my dog is called rex" / "my dog is called torol")
+    if len(a) != len(b) or len(a) < 3:
+        return False
+    for i in range(len(a) - 1):
+        if a[i] != b[i]:
+            return False
+    return a[-1] != b[-1]
+
+
+def forget(text):
+    # INPUT : a stored fact or episode
+    # OUTPUT: True if it was there
+    #the bank is rebuilt without it (short-term memory and rules stay)
+    global fact_keys, fact_labels, saved_facts, taught_ex, ep_keys, ep_labels
+    if text not in saved_facts:
+        return False
+    keep = [];
+    for t in saved_facts:
+        if t != text:
+            keep.append(t)
+    words = text.rstrip(".").split()
+    start = " ".join(words[:-1])
+    ex = [];
+    for t in taught_ex:
+        if t != text and t != start:
+            ex.append(t)
+    taught_ex = ex
+    if text in episodes:
+        episodes.remove(text)
+    bank.bank.clear();
+    bank.pool.clear();
+    bank.splits.clear();
+    bank.seen = 0;
+    fact_keys = None;
+    fact_labels = [];
+    ep_keys = None;
+    ep_labels = [];
+    saved_facts = [];
+    if len(keep) > 0:
+        store(keep)
+    if len(real_ex) > 0:
+        calibrate(taught_ex, real_ex)
+    save()
+    return True
+
+
 def remember(text, question=None, teach=True, episode=False):
     # INPUT : one fact, question = a question it answers (helps the gate), teach = use it as a gate example,
     #         episode = a chat memory, not a stated fact
     # OUTPUT: True if stored, False if already known
-    #stores it and resets the gate
+    #stores it and resets the gate, a fact with a new value replaces the old one (updating)
     text = text.strip()
     if text in fact_labels or text in episodes:
         return False   #already known
+    replaced.clear()
+    if not episode:
+        new = core(text)
+        old = [];
+        for t in saved_facts:
+            if t not in episodes and same_but_last(core(t), new):
+                old.append(t)
+        for t in old:
+            forget(t)
+            replaced.append(t)
     if episode:
         episodes.append(text)
     store([text])
@@ -232,18 +310,26 @@ def hear(said, replied, used=False):
 def consolidate():
     # OUTPUT: how many exchanges were stored
     #short term to long term, each exchange becomes one episode (small talk skipped)
+    #only the users words are kept: uno's own answers can be made up, and kept they came back as memories
     added = 0
     for said, got, used in pending:
         said = said.replace("\n", " ").strip()
-        got = got.replace("\n", " ").strip()
         if small_talk(said):
             continue
         if used:
-            continue   #answered from memory, nothing new, and storing it again would copy a wrong answer back
-        if len(got) > 150:
-            got = got[:150] + "..."
+            continue   #answered from memory, nothing new
+        known = False
+        for f in fact_labels:
+            if "\"" + said.rstrip("!. ") + "\"" in f:
+                known = True   #already stored as a fact
+        if known:
+            continue
+        if typ(said) == "question":
+            text = "The user asked \"" + said + "\"."
+        else:
+            text = "The user said \"" + said + "\"."
         #not a gate example, chat lines as examples let every question in
-        if remember("The user said \"" + said + "\" and Uno answered \"" + got + "\".", teach=False, episode=True):
+        if remember(text, teach=False, episode=True):
             added += 1
     pending.clear()
     return added

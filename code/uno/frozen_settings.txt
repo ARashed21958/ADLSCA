@@ -110,3 +110,24 @@ Held-out: seeds 8105-8109, each run once, reported as they come. No changes afte
 FREEZE 8 RESULT (2026-12-10, seeds 8105-8109, mean +- SE): facts after restart old 23.3+-6.7, v13 50.0+-7.5 (diff +26.7+-6.7,
 v13 better on 5/5 seeds); memory used 90.0 / 83.3; control plain 87.5, old 100.0, v13 95.0+-5.0 (memory used old 10.0, v13 5.0);
 sum 0/5 both; rule 100% and stop 5/5 both; correction new 2/5 both. Passed -> the fix stays in uno.py (v1.3).
+
+==== FREEZE 9: Nightingale candidate (v1.3.2) vs v1.3 in the chat test (written 2026-12-11, BEFORE any run on seeds 8110-8114) ====
+Nightingale changes in uno.py: (5) chat episodes keep only the user's words ("The user asked/said ..."), never Uno's
+answers, and skip what is already a fact; the gate uses facts only (episodes are added to the prompt after it passes);
+(6) a fact with the same words but a new last word replaces the old one (forget() rebuilds the bank without it);
+(7) one copy of Qwen shared by encoder.py and uno.py. Benchmark path unchanged: dev seed 11 own test 100/100/81/4/90/80,
+gates 1.090/1.093 (checked after each change). chat.py (test input only) has the 4 chat fixes (rules, enough, requests/typos,
+moved-0) in BOTH arms.
+Dev seeds 11-13 (two rounds: fix 5 with episodes in the gate gave control 62.5-87.5% with memory misuse 25-37%, so the gate
+was set to facts only; then fixes 6-7): facts 83/83/100, corrections 3/3, control 75/75/75 (plain 87.5).
+Arms on the SAME seeds: v13 = v1.3 uno.py snapshot + current chat.py (UNO_CODE=scratchpad/v13_snapshot); ng = current code.
+Plus plain. Test script and scoring exactly as FREEZE 7/8 (bench/chat_memory_test.py).
+Decision: Nightingale replaces v1.3 only if, mean of 5 seeds: corrections (new name given) beat v13 by 10+ points,
+facts after restart not 10+ points below v13, control not 10+ points below v13. Control vs plain is reported (Freeze 7 rule:
+within 10 points) and called a known issue if it fails. Held-out seeds 8110-8114, each run once. No changes after a held-out seed.
+FREEZE 9 RESULT (2026-12-11, seeds 8110-8114, mean +- SE, both arms with the current chat.py): corrections new name
+v13 20+-20, ng 80+-20 (+60, old name gone 40 -> 100); facts after restart v13 80.0+-8.2, ng 86.7+-6.2 (+6.7+-4.1);
+control v13 90.0, ng 85.0+-4.7 (-5.0+-3.1), plain 87.5 (ng within 10 of plain); memory misuse on control v13 10.0, ng 12.5;
+sum 0/5 both; rule 100% and stop 5/5 both. Passed all three rules -> Nightingale changes stay (v1.3.2).
+Note: v1.3 itself scored 80% on facts here vs 50% in Freeze 8 (different seeds AND the 4 chat.py fixes, which stop
+requests like "tell me a joke" being saved as facts); the chat front end change is part of the gain over Freeze 8.

@@ -1,12 +1,13 @@
 import os
 import torch 
-from transformers import AutoTokenizer, AutoModel
+from transformers import AutoTokenizer, AutoModelForCausalLM
 
 here = os.path.dirname(os.path.abspath(__file__))
 name = "Qwen/Qwen2.5-0.5B"
 tokenizer = AutoTokenizer.from_pretrained(name);
 tokenizer.pad_token = tokenizer.eos_token
-model = AutoModel.from_pretrained(name).to("cuda").eval();
+lm = AutoModelForCausalLM.from_pretrained(name).to("cuda").eval();   #one copy, uno.py answers with it too
+model = lm.model   #the same weights without the word head, for the keys
 tmean = torch.load(os.path.join(here, "tmean.pt")).cuda();
 
 @torch.no_grad()

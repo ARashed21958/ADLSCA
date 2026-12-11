@@ -376,3 +376,14 @@ background-image: radial-gradient(1.5px 1.5px at 8% 12%, #fff 50%, transparent 5
 .js .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
 #skybar{position:fixed;top:0;left:0;height:3px;width:0;z-index:50;background:linear-gradient(90deg,#16294b,#6b5a95,#e58c8a,#f6b85a,#ffe27a);transition:width .12s linear;pointer-events:none}
+
+
+/* ===== SCROLL-DRIVEN SKY: moon becomes sun as you read down; scenes drift ===== */
+#orb{position:fixed;right:26px;top:80vh;width:46px;height:46px;border-radius:50%;z-index:40;pointer-events:none;will-change:top,transform,background,box-shadow;background:#e9edf7;box-shadow:0 0 24px 6px rgba(233,237,247,.45)}
+#orb::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:var(--moon,1);background:radial-gradient(circle at 32% 38%,rgba(120,130,160,.35) 0 7%,transparent 8%),radial-gradient(circle at 62% 60%,rgba(120,130,160,.3) 0 9%,transparent 10%),radial-gradient(circle at 55% 25%,rgba(120,130,160,.25) 0 5%,transparent 6%)}
+#orb::before{content:"";position:absolute;inset:-60%;border-radius:50%;opacity:var(--rays,0);background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.55) 0 4deg,transparent 4deg 16deg);-webkit-mask-image:radial-gradient(circle,transparent 30%,#000 32%,transparent 70%);mask-image:radial-gradient(circle,transparent 30%,#000 32%,transparent 70%);transform:rotate(var(--spin,0deg))}
+.night-scene,.lvl-banner{overflow:hidden}
+.night-scene .scene-img,.lvl-banner img{will-change:transform;transform:translate3d(0,var(--py,0px),0) scale(1.14)}
+.lvl .lvl-n,.lvl h3{transition:letter-spacing .4s}
+@media (max-width:700px){#orb{width:32px;height:32px;right:12px}}
+@media (prefers-reduced-motion:reduce){#orb{display:none}.night-scene .scene-img,.lvl-banner img{transform:none}}

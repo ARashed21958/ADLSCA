@@ -66,17 +66,32 @@ const ZSRE_ROWS = [
 // "pdf: null" shows "Report coming soon". Add a path such as "reports/ADLSCA_v4.6_Report.pdf" when a rewritten report is ready.
 const TIMELINE = [
 {
-version: "Uno v1.3",
-title: "First Light, sub-level Nightingale: memory around the bank",
+version: "Uno v1.3.2 (Nightingale)",
+title: "Nightingale: the better base of First Light",
 tag: "Current", kind: "final",
-summary: "This is the Nightingale sub-level of level 1, First Light. Retrieval, the gate and the answer step are unchanged from v1.2; v1.3 adds memory around them, following how I think of the brain: a short-term memory of the last 6 messages that moves into the bank every 6, rules that apply until their stop word, and saving and loading. Chat memories are kept as episodes, apart from stated facts.",
+summary: "This is the Nightingale, the sub-level of First Light and its better base. It changes only the chat memory: episodes keep just the user's own words (the bot's made-up answers used to come back as memories), a correction replaces the old fact through a new forget(), and the encoder and the answer step share one copy of the model. Retrieval, the gate and every benchmark are unchanged from v1.3.",
+numbers: [
+"Chat test (seeds 8110-8114): stated facts recalled after a restart 86.7% (v1.3 80.0%, plain 0%)",
+"Corrections: new name given 80% (v1.3 20%), old name gone 100% (v1.3 40%)",
+"Real questions answered 85.0% (v1.3 90.0%, plain 87.5%); rules 100%, 5 of 5 stopped",
+"Benchmarks unchanged: CounterFact score 83.2%, zsRE new facts 93.5%",
+"Still open: earlier chat questions not recalled (0 of 5); a correction only catches a new last word",
+"Small test: 5 seeds, 6 facts each; v1.3 scored 80% here against 50% earlier, so part of the gain is the chat front end",
+],
+pdf: "reports/ADLSCA_Uno_Nightingale_Technical_Report.pdf",
+},
+{
+version: "Uno v1.3 (First Light)",
+title: "First Light: memory around the bank",
+tag: "Report",
+summary: "This is level 1, First Light, the base of the first stage. Retrieval, the gate and the answer step are unchanged from v1.2; v1.3 adds memory around them, following how I think of the brain: a short-term memory of the last 6 messages that moves into the bank every 6, rules that apply until their stop word, and saving and loading. Chat memories are kept as episodes, apart from stated facts.",
 numbers: [
 "Benchmarks unchanged from v1.2: CounterFact score 83.2%, zsRE new facts 93.5%",
 "First chat test (seeds 8105-8109): stated facts recalled after a restart 50.0% (plain 0.0%), real questions 95.0% (plain 87.5%), rules 100%",
 "Still open: half of chat facts missed, earlier chat questions not recalled (0 of 5), corrections do not replace old facts yet",
 "Tested by a scripted chat on a 0.5B chat model, not on a standard benchmark",
 ],
-pdf: "reports/ADLSCA_Uno_v1.3_Technical_Report.pdf",
+pdf: "reports/ADLSCA_Uno_First_Light_Technical_Report.pdf",
 },
 {
 version: "Uno v1.2",

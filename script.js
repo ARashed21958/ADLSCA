@@ -340,3 +340,25 @@ function buildTimeline() {
 
 buildCharts();
 buildTimeline();
+
+
+// ---------- Smooth reveal and sky progress bar ----------
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  var root = document.documentElement;
+  var els = document.querySelectorAll(".section .card, .lvl, .stats .stat, .steps li, .facts, .release, .sublevel-head, .section .lead");
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.classList.add("js");
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+  Array.prototype.forEach.call(els, function (el, i) {
+    el.classList.add("reveal");
+    if (el.classList.contains("lvl")) el.style.setProperty("--d", ((i % 4) * 0.07) + "s");
+    io.observe(el);
+  });
+  setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll(".reveal:not(.in)"), function (el) { var r = el.getBoundingClientRect(); if (r.top < innerHeight) el.classList.add("in"); }); }, 1200);
+  var bar = document.createElement("div"); bar.id = "skybar"; document.body.appendChild(bar);
+  function upd() { var h = document.documentElement; var p = h.scrollTop / ((h.scrollHeight - h.clientHeight) || 1); bar.style.width = (p * 100) + "%"; }
+  addEventListener("scroll", upd, { passive: true }); upd();
+})();

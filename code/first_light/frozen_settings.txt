@@ -1,0 +1,112 @@
+FROZEN SETTINGS for the final run (written 2026-12-06, BEFORE any run on the final seeds)
+Chosen from dev seed 11 only (embed_test, rephrase_test, sweep). No final seed has been used for any choice.
+
+Pipeline: Qwen rephrase (few-shot, greedy, 32 new tokens) -> encode -> bank route (closest slot, your add() rule) -> K nearest stored texts of that slot go into the prompt -> plain Qwen answers. No adapters.
+Bank:      cutoff 1.29, pool_min 5, pool_age 500, pool_max 200, split_max 50, second pass (settle) on
+Retrieval: K = 3 (K=1 and K=5 are reported, not chosen on final data)
+Encoder:   unchanged (embed_test: no variant beat it)
+Final seeds: 8001, 8002, 8003 (fresh; one run each; results are reported as they come, mean and range)
+Script:    final_retrieval.py   (same facts generator as final_test.py)
+If a result is weak it is reported as it is. No setting is changed after seeing a final seed.
+
+==== FREEZE 2 (written 2026-12-07, BEFORE any run on seeds 8004-8006) ====
+Chosen on dev seed 11 only (translator_test, type_test, gate_test, margin_test).
+Script: final_gate.py   Seeds: 8004, 8005, 8006 (fresh, one run each, reported as they come)
+Bank as freeze 1 (cutoff 1.29, pool_min 5, split_max 50, settle on). Questions are stored too, as add() does.
+Types: two, "question" and "other", type keys from the 10+20 handwritten examples in gate_test.py; every stored text carries its type.
+Retrieval: closest slot, K=3 nearest stored texts typed "other" (stored questions skipped).
+Prompt: input typed question -> "Facts:...\n\nQuestion: q\nThe answer, copied word for word from the facts above:"; otherwise "Facts:...\n\nq".
+Gate: per input type. other -> current key; question -> content-tokens-only key (news-centred). Distance to the nearest stored
+      fact must be below the type's threshold, else plain Qwen answers alone. Thresholds are calibrated per seed by the fixed
+      procedure: midpoint giving best balanced accuracy, positives = exact/reworded/question forms of the EVEN-numbered facts,
+      negatives = the 20 handwritten calibration inputs (split by form). All fact scores are on the ODD-numbered facts.
+No rewrite (the rephraser is replaced by the type-picked prompt). No setting changes after seeing a seed.
+
+==== FREEZE 3 (written 2026-12-07, BEFORE any run on seeds 8007-8009) ====
+Chosen on dev seed 11 only (final_gate.py with TYPE_RULE=key / mark_retrieval / mark_all on seed 11).
+Script: final_gate.py with TYPE_RULE=mark_all   Seeds: 8007, 8008, 8009 (fresh, one run each, reported as they come)
+Everything as FREEZE 2, except the type: a text (stored or incoming) is "question" if it ends in "?", otherwise "other".
+This decides retrieval (stored questions skipped), the prompt and the gate key. Gate thresholds calibrated per seed as in FREEZE 2.
+No setting changes after seeing a seed.
+
+==== FREEZE 4: slot bank vs flat search (written 2026-12-08, BEFORE any run on seeds 8010-8015) ====
+Question: does the slot bank beat simple flat search? Nothing is tuned; both arms use the FREEZE 3 system as it is.
+Script: slot_vs_flat.py (AI-written, scratch)   Seeds: 8010, 8011, 8012, 8013, 8014, 8015 (fresh, one run each, reported as they come)
+Slot arm: uno.answer unchanged (closest slot under cutoff 1.29, K=3 nearest stored facts in that slot, questions skipped).
+Flat arm: identical type rule, gate (same calibrated thresholds), prompt and K=3, but the 3 nearest stored facts over ALL stored facts.
+Scores: exact / reworded / question on the odd-numbered facts, control, real statement, real question; plus found@3 on inputs that pass the gate.
+Report: per-seed scores, paired difference flat - slot as mean +- SE, win counts. Gap under 10 points = tie, simpler (flat) wins a tie.
+No setting changes after seeing a seed.
+
+==== FREEZE 5: official benchmarks CounterFact + zsRE (written 2026-12-08, BEFORE any held-out run) ====
+System: Uno v1.1 exactly as released (uno.py + bank.py, flat search, K=3, "?" type rule, per-type gate). No change for the benchmark.
+Data: ROME authors' files counterfact.json (21,919 edits) and zsre_mend_eval.json (19,086 edits).
+Dev (already run, used only to check the harness): edits 0-499 of each. Variants (last-sentence key, content key for statements) NOT tried.
+Held-out: edits 10000-11999 of each, in 4 batches of 500 (10000, 10500, 11000, 11500), each run once, reported as they come.
+Per batch: store all 500 edits in an empty bank (blocks of 100), set the gate on the EVEN edits, score the ODD 250.
+Gate, two versions reported side by side:
+  bench = untaught examples are the benchmark locality prompts of the even edits;
+  hw    = untaught examples are the 20 handwritten inputs of the original Uno tests (no benchmark data).
+  A type with no taught examples never uses the bank; a type with no untaught examples stays open.
+Arms: plain Qwen, RAG with no gate (3 nearest facts always), Uno (bench gate), Uno (hw gate).
+Metrics (ROME/MEMIT): CF efficacy/paraphrase/neighbourhood by P(right) > P(wrong), score = harmonic mean;
+zsRE efficacy/paraphrase/specificity by teacher-forced token accuracy. Report mean +- SE over the 4 batches.
+Script: bench/edit_bench.py (AI-written, scratch). No setting changes after seeing a held-out batch.
+
+==== FREEZE 6: joined key on CounterFact + zsRE (written 2026-12-08, BEFORE any run on edits 12000-13999) ====
+Idea (author): the key should hold both what is said and who it is about.
+Chosen on dev only (edits 0-499 of each, plus dev seed 11 of the original test). Weights 0.5/0.7 tried on dev; equal weight kept (tie, simpler).
+Joined key = [whole-sentence key ; subject key] * sqrt(0.5), length 1.
+  whole-sentence key = Uno v1.1 encode() unchanged (25 layers, tmean.pt untouched).
+  subject key = capitalised words not in STOP (else content words, else all tokens but the first), their tokens'
+                word embeddings (layer 0) averaged, minus the same mean over AG News rows 10000-10299, length 1.
+The joined key is used for the gate distance AND for picking the K=3 nearest facts. Bank slots stay on the old key (storage only).
+Everything else as FREEZE 5: type rule, prompts, K=3, gate procedure (bench and hw versions, same no-taught / no-untaught rules),
+blocks of 100, gate set on EVEN edits, ODD 250 scored, same metrics.
+Held-out: edits 12000-13999 of each, 4 batches of 500 (12000, 12500, 13000, 13500), each run once, reported as they come.
+Arms: plain, rag (old key), uno (old key, bench gate), rag_j, uno_j (bench gate), uno_j_hw (hw gate).
+Decision: joined key replaces the old key in uno.py only if uno_j_hw (or uno_j) beats uno by 10+ points on the CF score
+and does not lose 10+ on any zsRE metric; otherwise tie -> keep the simpler old key. Report mean +- SE over the 4 batches.
+Script: bench/edit_bench_joined.py + bench/joined_key.py (AI-written, scratch). No setting changes after seeing a held-out batch.
+FREEZE 6 RESULT (2026-12-08): CF score uno 45.5+-0.6, uno_j 75.9+-0.2, uno_j_hw 83.2+-0.7 (won 4/4 batches);
+zsRE uno 96.4/77.1/30.6, uno_j 93.5/77.9/30.6 (worst loss 2.9). Passed -> joined key put in uno.py as v1.2.
+
+==== FREEZE 7: Uno v1.3 memory through the chatbot (written 2026-12-10, BEFORE any run on seeds 8100-8104) ====
+Measures v1.3 memory (remember, short-term memory + consolidation every 6 messages, rules, save/load) as used by
+Uno Chat\chat.py (Qwen2.5-0.5B-Instruct answers; keys and gate unchanged from v1.2). Nothing in uno.py or chat.py was
+changed after the dev run (seed 11 used only to check the test script; it scored facts 33%, control 100%).
+Per seed (random.Random(seed)): 6 of 8 first-person fact templates with invented names ("my dog is called X"),
+session 1 = 12 messages (greeting, the 6 facts, 3 chat lines, "what is A plus B?", "thanks");
+RESTART (uno.load from the file: short-term memory and unmoved messages are lost, as in real use);
+session 2 = the 6 fact questions mixed with 8 real questions (not in chat.REAL), "what sum did I ask you to work out?",
+a rule "reply in one word until i say enough" + 3 questions + "enough", then a correction "no, <fact with new name>"
+and its question.
+Arms: plain (same chat model and system line, no memory, no history) and v1.3 (chat.handle).
+Scores: facts = reply contains the invented name; control = reply contains the known answer; memory-use rates;
+sum = both numbers in the reply; rule = reply <= 3 words; stop = rule removed by "enough";
+correction = new name given / old name gone.
+Claims, decided now: v1.3 "remembers across a restart" only if its fact score beats plain by 10+ points (mean of 5 seeds);
+"does not damage real knowledge" only if its control score is within 10 points of plain. Other scores reported as measured.
+Held-out: seeds 8100-8104, each run once, reported as they come.
+Script: bench/chat_memory_test.py (AI-written, scratch). No changes after seeing a held-out seed.
+FREEZE 7 RESULT (2026-12-10, seeds 8100-8104, mean +- SE): facts after restart plain 0.0, v1.3 33.3+-5.3 (memory used 86.7+-6.2);
+control plain 87.5, v1.3 95.0+-5.0 (memory used 2.5+-2.5); sum recall 0/5 both; rule <= 3 words 100%, stop word 5/5;
+correction new name 1/5, old name gone 4/5. Claims: remembers across restart YES (+33.3); no damage to real knowledge YES.
+Diagnosis after the run (no tuning): consolidated question/answer lines sit closer to later questions than the stated facts
+and repeat the bot's own wrong answers; lowercase chat facts have no capitalised subject. Next: Phase 2b finder, no echo consolidation.
+
+==== FREEZE 8: v1.3 memory fix, facts and chat episodes kept apart (written 2026-12-10, BEFORE any run on seeds 8105-8109) ====
+Change (in uno.py, still v1.3): chat memories moved from short-term memory are "episodes", searched apart from stated facts.
+The prompt gets the K=3 nearest facts plus the 1 nearest episode; the gate uses the nearest of both. Exchanges answered
+from memory are not moved to the bank (nothing new; storing them copied wrong answers back). With no episodes (all
+benchmarks) uno.py behaves exactly as v1.2: dev seed 11 own test 100/100/81/4/90/80, gates 1.090/1.093 (checked).
+Chosen from the Freeze 7 diagnosis only; dev seeds 11-13 used to check the code (facts 67/33/83%), nothing tuned on them.
+Test: bench/chat_memory_test.py exactly as FREEZE 7, with two memory arms on the SAME seeds:
+  old = Freeze 7 behaviour (episodes stored as facts, memory-answered exchanges moved) - reproduced Freeze 7 dev seed 11 exactly;
+  v13 = the fix.  Plus the plain arm.
+Decision: the fix stays in v1.3 only if v13 beats old on facts after restart by 10+ points (mean of 5 seeds) and its control
+score is within 10 points of plain; otherwise it is reverted (tie -> simpler old behaviour).
+Held-out: seeds 8105-8109, each run once, reported as they come. No changes after seeing a held-out seed.
+FREEZE 8 RESULT (2026-12-10, seeds 8105-8109, mean +- SE): facts after restart old 23.3+-6.7, v13 50.0+-7.5 (diff +26.7+-6.7,
+v13 better on 5/5 seeds); memory used 90.0 / 83.3; control plain 87.5, old 100.0, v13 95.0+-5.0 (memory used old 10.0, v13 5.0);
+sum 0/5 both; rule 100% and stop 5/5 both; correction new 2/5 both. Passed -> the fix stays in uno.py (v1.3).

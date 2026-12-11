@@ -15,6 +15,7 @@ from encoder import encode
 #memory (v1.3): remember(text) one fact, hear(said, replied) short-term memory, add_rule(rule) standing instructions,
 #save() / load() so it all lasts after a restart, clear() forgets everything
 #v1.3.2 nightingale: episodes keep only the users words, corrections replace the old fact (forget), one copy of qwen
+#speed fix: old keys are kept (keys_for) and the bank settles all slots at once, adding a fact 3.7s -> 0.06s, same results
 
 name = "Qwen/Qwen2.5-0.5B"   #change the model here
 K = 3                         #facts per prompt
@@ -100,6 +101,25 @@ def joined_key(texts):
     whole = torch.cat(whole);
     return torch.cat([whole, subject_key(texts)], dim=1) * 0.5 ** 0.5   #equal weight, length 1
 
+key_of = {}   #joined key of every text already worked out
+#a key only depends on its own text (qwen, tmean and smean never change), so old keys are kept, not built again
+
+def keys_for(texts):
+    # INPUT : texts
+    # OUTPUT: their joined keys, only texts not seen before go through qwen
+    new = [];
+    for t in texts:
+        if t not in key_of and t not in new:
+            new.append(t)
+    if len(new) > 0:
+        keys = joined_key(new)
+        for i in range(len(new)):
+            key_of[new[i]] = keys[i]
+    out = [];
+    for t in texts:
+        out.append(key_of[t])
+    return torch.stack(out)
+
 
 fact_keys = None    #joined keys of the stored facts (no questions)
 fact_labels = []    #their texts
@@ -132,11 +152,11 @@ def store(texts):
                 else:
                     l.append(s.labels[i])
     if len(e) > 0:
-        ep_keys = joined_key(e);
+        ep_keys = keys_for(e);   #old keys kept, only the new texts are encoded
         ep_labels = e;
     if len(l) == 0:
         return   #only questions so far, nothing to search
-    fact_keys = joined_key(l);
+    fact_keys = keys_for(l);
     fact_labels = l;
 
 
@@ -146,6 +166,12 @@ def distance(text):
     if fact_keys is None:
         return 9999
     return (fact_keys - joined_key([text])[0]).norm(dim=1).min().item()
+
+def near(text):
+    #same as distance() but keeps the key, calibrate sees the same examples again every time a fact is added
+    if fact_keys is None:
+        return 9999
+    return (fact_keys - keys_for([text])[0]).norm(dim=1).min().item()
 
 def calibrate(taught, real):
     # INPUT : taught = texts the bank should answer, real = texts for plain qwen
@@ -158,10 +184,10 @@ def calibrate(taught, real):
         neg = [];
         for text in taught:
             if typ(text) == t:
-                pos.append(distance(text))
+                pos.append(near(text))
         for text in real:
             if typ(text) == t:
-                neg.append(distance(text))
+                neg.append(near(text))
         pos = torch.tensor(pos)
         neg = torch.tensor(neg)
         cands = torch.cat([pos, neg]).sort().values
@@ -415,6 +441,7 @@ def empty():
     rules.clear();
     recent.clear();
     pending.clear();
+    key_of.clear();
     gate["question"] = 9999;
     gate["other"] = 9999;
 

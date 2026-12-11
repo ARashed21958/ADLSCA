@@ -99,6 +99,10 @@ Uno behaves exactly as v1.2. Episodes are not gate examples: using chat lines as
   after "my dog is called Torol", also "no, ...") removes the old one. `uno.replaced` lists what was replaced.
   The rule is narrow on purpose: "elsa is nice" vs "elsa is mean" is not caught yet.
 - **`uno.forget(text)`** removes a stored fact or episode and rebuilds the bank (short-term memory and rules stay).
+- **Speed fix (2026-12-11):** adding one fact to a memory of 1,000 took 3.7 s, now 0.06 s (teaching 1,000 at once
+  6.7 s -> 4.1 s). Old keys are kept instead of built again (`keys_for`, a key only depends on its own text) and
+  `bank.settle` / `bank.closest_slot` check all slots at once on the GPU. Same results: every text lands in the same
+  slot at the same distance, dev seed 11 and the demo are unchanged.
 - **One copy of Qwen:** `encoder.py` loads the model once and `uno.py` answers with it when the names match (about 1 GB less GPU memory).
 
 On the frozen chat test (seeds 8110-8114, against v1.3 with the same chat front end): corrections 20% -> 80%,

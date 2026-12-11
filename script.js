@@ -362,3 +362,47 @@ buildTimeline();
   function upd() { var h = document.documentElement; var p = h.scrollTop / ((h.scrollHeight - h.clientHeight) || 1); bar.style.width = (p * 100) + "%"; }
   addEventListener("scroll", upd, { passive: true }); upd();
 })();
+
+
+// ---------- Scroll-driven sky: the moon rises, turns into the sun; scenes drift ----------
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var orb = document.createElement("div"); orb.id = "orb"; document.body.appendChild(orb);
+  var stops = [[0, [233, 237, 247]], [0.3, [255, 226, 170]], [0.55, [255, 170, 80]], [0.8, [255, 214, 90]], [1, [255, 240, 150]]];
+  function mix(p) {
+    for (var i = 1; i < stops.length; i++) {
+      if (p <= stops[i][0]) {
+        var a = stops[i - 1], b = stops[i], t = (p - a[0]) / (b[0] - a[0]);
+        return [0, 1, 2].map(function (k) { return Math.round(a[1][k] + (b[1][k] - a[1][k]) * t); });
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+  var drift = document.querySelectorAll(".night-scene .scene-img, .lvl-banner img");
+  var ticking = false;
+  function frame() {
+    ticking = false;
+    var h = document.documentElement, max = (h.scrollHeight - h.clientHeight) || 1;
+    var p = Math.min(1, Math.max(0, h.scrollTop / max));
+    var c = mix(p), col = "rgb(" + c.join(",") + ")";
+    var arc = Math.sin(p * Math.PI);
+    orb.style.top = (78 - p * 66 - arc * 8) + "vh";
+    orb.style.transform = "scale(" + (1 + p * 0.55) + ")";
+    orb.style.background = col;
+    orb.style.boxShadow = "0 0 " + (22 + p * 40) + "px " + (6 + p * 14) + "px rgba(" + c.join(",") + "," + (0.4 + p * 0.25) + ")";
+    orb.style.setProperty("--moon", Math.max(0, 1 - p * 3.2));
+    orb.style.setProperty("--rays", Math.max(0, (p - 0.25) * 1.3));
+    orb.style.setProperty("--spin", (p * 720) + "deg");
+    var vh = window.innerHeight;
+    Array.prototype.forEach.call(drift, function (el) {
+      var r = el.parentNode.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var off = (r.top + r.height / 2 - vh / 2) * -0.16;
+      el.style.setProperty("--py", off.toFixed(1) + "px");
+    });
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  addEventListener("scroll", req, { passive: true });
+  addEventListener("resize", req);
+  frame();
+})();

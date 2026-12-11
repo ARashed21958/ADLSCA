@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uno · ADLSCA · Ahmed H. Rashed</title>
   <meta name="description" content="Uno: a self-organising memory bank that sits on top of a language model, from my ADLSCA research project. By Ahmed H. Rashed.">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -127,10 +127,13 @@
 <div class="stat"><span class="num">100%</span><span class="lbl">Old name gone after a correction<br>(v1.3 40%)</span></div>
 <div class="stat"><span class="num">85.0%</span><span class="lbl">Real questions answered<br>(v1.3 90.0%, plain chat model 87.5%)</span></div>
 </div>
+<p><strong>What it costs.</strong> Measured on my own laptop (RTX 3050, 4 GB) with 1,000 facts in memory: about 0.2 seconds per answer, 0.9 GB of graphics memory, 7 KB per fact, and 0.06 seconds to add a fact. The Nightingale is a demonstrator: it runs on one of the smallest models on purpose, to show the memory works.</p>
 <p class="small muted">All three rules I froze beforehand passed: corrections up 10 points or more (they rose 60), facts not 10 worse (they rose 6.7), real questions not 10 worse (they fell 5.0, within 10 points of the plain model). Rules were followed and stopped 5 of 5. <strong>Honest note:</strong> v1.3 itself scored 80% on facts on these seeds against 50% on the earlier seeds, so the seeds differ, and part of the gain since then comes from the chat front end, not from Uno. <strong>Still open:</strong> earlier chat questions are not recalled (0 of 5), a correction only catches a new last word, and the 0.5B chat model sometimes misses simple questions. The chat test is small: 5 seeds, 6 facts each.</p>
 <div class="pdf-actions">
 <a class="btn primary" href="reports/ADLSCA_Uno_Nightingale_Technical_Report.pdf" target="_blank" rel="noopener">Read the Nightingale report</a>
 <a class="btn" href="reports/ADLSCA_Uno_Nightingale_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Limits and roadmap</a>
+<a class="btn" href="reports/ADLSCA_Uno_Nightingale_Investor_Brief.pdf" target="_blank" rel="noopener">Brief (plain language)</a>
+<a class="btn" href="reports/ADLSCA_Uno_Development_History.pdf" target="_blank" rel="noopener">Full development history</a>
 <a class="btn" href="https://github.com/arashed21958/ADLSCA/tree/main/code/uno" target="_blank" rel="noopener">Nightingale code</a>
 </div>
 </div>
@@ -353,6 +356,6 @@ print(uno.answer("What is the capital of France?"))   # plain Qwen answers</pre>
   </div>
 </footer>
 
-<script src="script.js?v=17"></script>
+<script src="script.js?v=18"></script>
 </body>
 </html>

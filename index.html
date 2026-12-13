@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uno · ADLSCA · Ahmed H. Rashed</title>
   <meta name="description" content="Uno: a self-organising memory bank that sits on top of a language model, from my ADLSCA research project. By Ahmed H. Rashed.">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 
@@ -119,7 +119,7 @@
 
       <div class="card night-sub" id="nightingale">
 <div class="sublevel-head"><span>Sub-level 1 of First Light</span><strong>Nightingale</strong><em>Uno v1.3.2 · the better base</em></div>
-<figure class="demo"><video controls preload="metadata" poster="assets/nightingale-poster.jpg" src="assets/nightingale-demo.mp4">Your browser cannot play this video. <a href="assets/nightingale-demo.mp4">Download it</a>.</video><figcaption>The Nightingale in under three minutes: it learns a fact, keeps it after a restart, and takes a correction. (This web copy is compressed; the original is 1080p.)</figcaption></figure>
+<figure class="demo"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/91J6iR2BglA" title="The Nightingale demo" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption>The Nightingale in under three minutes: it learns a fact, keeps it after a restart, and takes a correction. <a href="https://youtu.be/91J6iR2BglA" target="_blank" rel="noopener">Watch on YouTube</a>.</figcaption></figure>
 <p>The Nightingale is the better base of First Light. It is v1.3 with three changes, all in <code>uno.py</code>: chat memory keeps only the user's own words (before, the bot's made-up answers came back as memories), a correction replaces the old fact through a new <code>forget()</code>, and the encoder and the answer step share one copy of the model (about 1 GB less GPU memory). With no chat memory it behaves exactly like v1.3, so every benchmark result above holds.</p>
 <h3>Chat test, 5 fresh seeds (8110-8114, Freeze 9)</h3>
 <p class="muted small">The same scripted chat as before, on new seeds: 6 invented facts stated in session 1, a restart, then questions in session 2. Both arms used the same chat front end, which now also stops saving requests such as &quot;write me a story&quot; as facts or rules.</p>

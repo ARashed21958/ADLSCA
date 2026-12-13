@@ -406,3 +406,5 @@ details.more-tests[open]>summary,details.table-toggle[open]>summary{margin-botto
 #bgm-btn.on .ic{animation:bgmpulse 1.6s ease-in-out infinite}
 @keyframes bgmpulse{50%{transform:scale(1.2);opacity:.7}}
 @media (prefers-reduced-motion:reduce){#bgm-btn.on .ic{animation:none}}
+
+.footer .music-note{max-width:640px;margin:10px auto 0;font-size:.8rem;opacity:.7;line-height:1.5}

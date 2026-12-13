@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uno · ADLSCA · Ahmed H. Rashed</title>
   <meta name="description" content="Uno: a self-organising memory bank that sits on top of a language model, from my ADLSCA research project. By Ahmed H. Rashed.">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 
@@ -31,6 +31,7 @@
       <p class="eyebrow">Independent research project</p>
       <h1>Uno: a memory bank that teaches a language model new facts without retraining it</h1>
       <p class="byline">Ahmed H. Rashed</p>
+<p class="hero-cta"><a class="btn primary" href="#nightingale">Watch the 3-minute demo</a> <a class="btn" href="#levels">See the levels</a> <a class="btn" href="#code">Get the code</a></p>
     </div>
   </section>
 
@@ -118,6 +119,7 @@
 
       <div class="card night-sub" id="nightingale">
 <div class="sublevel-head"><span>Sub-level 1 of First Light</span><strong>Nightingale</strong><em>Uno v1.3.2 · the better base</em></div>
+<figure class="demo"><video controls preload="metadata" poster="assets/nightingale-poster.jpg" src="assets/nightingale-demo.mp4">Your browser cannot play this video. <a href="assets/nightingale-demo.mp4">Download it</a>.</video><figcaption>The Nightingale in under three minutes: it learns a fact, keeps it after a restart, and takes a correction. (This web copy is compressed; the original is 1080p.)</figcaption></figure>
 <p>The Nightingale is the better base of First Light. It is v1.3 with three changes, all in <code>uno.py</code>: chat memory keeps only the user's own words (before, the bot's made-up answers came back as memories), a correction replaces the old fact through a new <code>forget()</code>, and the encoder and the answer step share one copy of the model (about 1 GB less GPU memory). With no chat memory it behaves exactly like v1.3, so every benchmark result above holds.</p>
 <h3>Chat test, 5 fresh seeds (8110-8114, Freeze 9)</h3>
 <p class="muted small">The same scripted chat as before, on new seeds: 6 invented facts stated in session 1, a restart, then questions in session 2. Both arms used the same chat front end, which now also stops saving requests such as &quot;write me a story&quot; as facts or rules.</p>
@@ -134,7 +136,7 @@
 <a class="btn" href="reports/ADLSCA_Uno_Nightingale_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Limits and roadmap</a>
 <a class="btn" href="reports/ADLSCA_Uno_Nightingale_Investor_Brief.pdf" target="_blank" rel="noopener">Brief (plain language)</a>
 <a class="btn" href="reports/ADLSCA_Uno_Development_History.pdf" target="_blank" rel="noopener">Full development history</a>
-<a class="btn" href="https://github.com/arashed21958/ADLSCA/tree/main/code/uno" target="_blank" rel="noopener">Nightingale code</a>
+<a class="btn" href="downloads/ADLSCA_Uno_Nightingale_v1.3.2.zip" download>Download code (zip)</a>
 </div>
 </div>
 
@@ -156,6 +158,7 @@
 <p class="small muted">The joined key fixed the reworded facts: in v1.1 they almost never reached the memory (23.5%), and now they do (82.1% with the handwritten gate). The handwritten gate is the one a real user would have, because nobody has benchmark negatives; the bench gate takes its unrelated examples from the benchmark itself. On zsRE the unrelated prompts are left exactly as the plain model answers them. Weak spot: two facts about the same subject are still hard to tell apart (the right one is nearest 52.8% of the time). Mean of 4 batches of 500 edits, each run once.</p>
 </div>
 
+<details class="more-tests"><summary>Earlier tests: v1.0 results and the slots vs flat search study</summary>
 <div class="card chart-card">
         <h3>Earlier version, v1.0: held-out results (seeds 8007-8009)</h3>
         <p class="muted small">Accuracy, plain Qwen2.5-0.5B next to Uno v1.0 (mean of three seeds). A held-out seed is a fresh test set not used to choose any setting. Higher is better, except the "untaught" control, which should stay near zero. Hover over or tap a bar to see its exact value.</p>
@@ -192,15 +195,19 @@
         <p class="small muted">No. At this size (about 290 stored texts, 8 to 10 slots), flat search was better or equal and also faster. A question can land in a different slot from its fact, and then the fact cannot be found. Larger banks were not tested.</p>
       </div>
 
-      <div class="card pdf-card">
+      </details>
+
+<div class="card pdf-card">
         <div class="pdf-actions">
           <a class="btn primary" href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" download>Download PDF</a>
           <a class="btn" href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>
         </div>
-        <p class="small muted mobile-note">On some phones the PDF can't be shown inside the page. If you see a blank box, use <a href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>.</p>
+        <details class="table-toggle"><summary>Read the First Light report on this page</summary>
+<p class="small muted mobile-note">On some phones the PDF can't be shown inside the page. If you see a blank box, use <a href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>.</p>
         <object class="pdf-frame" data="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf#view=FitH" type="application/pdf" aria-label="ADLSCA Uno v1.3 Technical Report PDF">
           <p class="pdf-fallback">Your browser can't show the PDF here. <a href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" download>Download the Uno report</a> instead.</p>
         </object>
+</details>
       </div>
     </div>
   </section>
@@ -344,6 +351,8 @@ print(uno.answer("What is the capital of France?"))   # plain Qwen answers</pre>
       <div class="pdf-actions">
         <a class="btn primary" href="https://github.com/arashed21958/ADLSCA/tree/main/code/uno" target="_blank" rel="noopener">Nightingale code (v1.3.2)</a>
 <a class="btn" href="https://github.com/arashed21958/ADLSCA/tree/main/code/first_light" target="_blank" rel="noopener">First Light code (v1.3)</a>
+<a class="btn" href="downloads/ADLSCA_Uno_Nightingale_v1.3.2.zip" download>Nightingale .zip</a>
+<a class="btn" href="downloads/ADLSCA_Uno_First_Light_v1.3.zip" download>First Light .zip</a>
       </div>
     </div>
   </section>
@@ -356,6 +365,6 @@ print(uno.answer("What is the capital of France?"))   # plain Qwen answers</pre>
   </div>
 </footer>
 
-<script src="script.js?v=18"></script>
+<script src="script.js?v=19"></script>
 </body>
 </html>

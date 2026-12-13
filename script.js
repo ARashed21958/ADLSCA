@@ -384,3 +384,21 @@ buildTimeline();
   addEventListener("resize", req);
   frame();
 })();
+
+
+/* background music: quiet, loops, starts on first click/key/touch (browsers block autoplay with sound) */
+(function(){
+  var a=document.getElementById('bgm'), b=document.getElementById('bgm-btn'); if(!a||!b) return;
+  var KEY='adlsca-music', VOL=0.22, want=true;
+  try{ if(localStorage.getItem(KEY)==='off') want=false; }catch(e){}
+  a.volume=0; a.loop=true;
+  function fade(to,ms){ var from=a.volume, t0=performance.now(); (function s(t){ var k=Math.min(1,(t-t0)/ms); a.volume=from+(to-from)*k; if(k<1) requestAnimationFrame(s); else if(to===0) a.pause(); })(t0); }
+  function ui(on){ b.setAttribute('aria-pressed',on?'true':'false'); b.classList.toggle('on',on); b.querySelector('.lbl').textContent=on?'Music on':'Music off'; }
+  function start(){ var p=a.play(); if(p&&p.then){ p.then(function(){ fade(VOL,2500); ui(true); removeGest(); }).catch(function(){ ui(false); }); } }
+  function gest(){ if(want) start(); }
+  function removeGest(){ ['pointerdown','keydown','touchend'].forEach(function(e){ document.removeEventListener(e,gest); }); }
+  ['pointerdown','keydown','touchend'].forEach(function(e){ document.addEventListener(e,gest,{once:false}); });
+  b.addEventListener('click',function(ev){ ev.stopPropagation(); if(!a.paused&&a.volume>0){ want=false; fade(0,600); ui(false); try{localStorage.setItem(KEY,'off');}catch(e){} } else { want=true; try{localStorage.setItem(KEY,'on');}catch(e){} start(); } });
+  ui(false);
+  if(want) start();
+})();

@@ -389,7 +389,7 @@ buildTimeline();
 /* background music: quiet, loops, starts on first click/key/touch (browsers block autoplay with sound) */
 (function(){
   var a=document.getElementById('bgm'), b=document.getElementById('bgm-btn'); if(!a||!b) return;
-  var KEY='adlsca-music', VOL=0.22, want=true;
+  var KEY='adlsca-music', VOL=0.08, want=true;
   try{ if(localStorage.getItem(KEY)==='off') want=false; }catch(e){}
   a.volume=0; a.loop=true;
   function fade(to,ms){ var from=a.volume, t0=performance.now(); (function s(t){ var k=Math.min(1,(t-t0)/ms); a.volume=from+(to-from)*k; if(k<1) requestAnimationFrame(s); else if(to===0) a.pause(); })(t0); }

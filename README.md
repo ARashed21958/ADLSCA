@@ -13,7 +13,6 @@ Uno was tested on invented facts, in one language and one task (fact recall), ov
 
 ## How it was made
 
-The idea, the bank design and the core code are mine. An AI assistant wrote the test scripts and helped format the documentation. I designed the experiments, chose what to test, ran every experiment myself, and decided which versions to keep and which to drop. An AI assistant also designed the current look of the website and edited some of its text.
+The idea and the design are mine, and I wrote the main encoder and the bank's routing. An AI assistant helped write other parts of the code, including the Qwen connection, the math that joins the two keys, and the save and load functions. It also wrote the test scripts and helped with testing, the documentation and the website. I decided which versions to keep.
 
 As an architect, I enjoy the use of AI as a tool, but absolutely despise using it as more than that. It is my personal view that AI is a great tool to expedite innovation, not to replace it.
-As such, although my project utilized such tools, the core ideas, code, design, function, and reason are human made.

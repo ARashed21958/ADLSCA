@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uno · ADLSCA · Ahmed H. Rashed</title>
   <meta name="description" content="Uno: a self-organising memory bank that sits on top of a language model, from my ADLSCA research project. By Ahmed H. Rashed.">
-  <link rel="stylesheet" href="style.css?v=22">
+  <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 
@@ -31,7 +31,6 @@
       <p class="eyebrow">Independent research project</p>
       <h1>Uno: a memory bank that teaches a language model new facts without retraining it</h1>
       <p class="byline">Ahmed H. Rashed</p>
-<p class="hero-cta"><a class="btn primary" href="#nightingale">Watch the 3-minute demo</a> <a class="btn" href="#levels">See the levels</a> <a class="btn" href="#code">Get the code</a></p>
     </div>
   </section>
 
@@ -119,7 +118,6 @@
 
       <div class="card night-sub" id="nightingale">
 <div class="sublevel-head"><span>Sub-level 1 of First Light</span><strong>Nightingale</strong><em>Uno v1.3.2 · the better base</em></div>
-<figure class="demo"><div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/91J6iR2BglA" title="The Nightingale demo" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption>The Nightingale in under three minutes: it learns a fact, keeps it after a restart, and takes a correction. <a href="https://youtu.be/91J6iR2BglA" target="_blank" rel="noopener">Watch on YouTube</a>.</figcaption></figure>
 <p>The Nightingale is the better base of First Light. It is v1.3 with three changes, all in <code>uno.py</code>: chat memory keeps only the user's own words (before, the bot's made-up answers came back as memories), a correction replaces the old fact through a new <code>forget()</code>, and the encoder and the answer step share one copy of the model (about 1 GB less GPU memory). With no chat memory it behaves exactly like v1.3, so every benchmark result above holds.</p>
 <h3>Chat test, 5 fresh seeds (8110-8114, Freeze 9)</h3>
 <p class="muted small">The same scripted chat as before, on new seeds: 6 invented facts stated in session 1, a restart, then questions in session 2. Both arms used the same chat front end, which now also stops saving requests such as &quot;write me a story&quot; as facts or rules.</p>
@@ -202,13 +200,7 @@
           <a class="btn primary" href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" download>Download PDF</a>
           <a class="btn" href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>
         </div>
-        <details class="table-toggle"><summary>Read the First Light report on this page</summary>
-<p class="small muted mobile-note">On some phones the PDF can't be shown inside the page. If you see a blank box, use <a href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" target="_blank" rel="noopener">Open in a new tab</a>.</p>
-        <object class="pdf-frame" data="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf#view=FitH" type="application/pdf" aria-label="ADLSCA Uno v1.3 Technical Report PDF">
-          <p class="pdf-fallback">Your browser can't show the PDF here. <a href="reports/ADLSCA_Uno_First_Light_Technical_Report.pdf" download>Download the Uno report</a> instead.</p>
-        </object>
-</details>
-      </div>
+              </div>
     </div>
   </section>
 
@@ -292,8 +284,6 @@
 <div class="wrap narrow">
 <p class="lead">Dawn is the second level of ADLSCA: the same base as First Light, made better. <strong>It does not exist yet.</strong> What follows is the plan from my roadmap report, a starting proposal.</p>
 <div class="card"><h3>The plan: any AI as the input</h3><p>Dawn is meant to give the Nightingale's performance with any AI as its input. The answering model becomes a plug-in, and the Nightingale's frozen tests are rerun with several different models to show the results hold. Also planned: forgetting, a subject finder that works on lowercase chat, and a relation-aware correction rule.</p><p class="small muted">Not started. Nothing is renamed Dawn until I declare that base done; versions are numbered until then.</p><div class="pdf-actions"><a class="btn primary" href="reports/ADLSCA_Uno_Nightingale_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Read the full roadmap</a></div></div>
-<div class="card sub-card"><h3>None yet</h3><p> A sub-level is a better version inside this level, named after the bird that rules its time. I will add them when I name them.</p></div>
-<p class="small"><a href="#levels">Back to all levels</a></p>
 </div>
 </section>
 
@@ -304,8 +294,6 @@
 <div class="wrap narrow">
 <p class="lead">DayBreak is the third level of ADLSCA: the same base, made better again. <strong>It does not exist yet</strong> and has not been started. What follows is the plan from my roadmap report, a starting proposal.</p>
 <div class="card"><h3>The plan: a bigger model, a gate that sets itself</h3><p>DayBreak is meant to use a bigger answering model by default and a gate that sets itself, so nobody has to hand it example inputs.</p><p class="small muted">Not started. Larger ideas (very large banks, real documents, other languages, other kinds of input) are not yet split into levels; they sit beyond DayBreak in the roadmap.</p><div class="pdf-actions"><a class="btn primary" href="reports/ADLSCA_Uno_Nightingale_Limits_and_Roadmap.pdf" target="_blank" rel="noopener">Read the full roadmap</a></div></div>
-<div class="card sub-card"><h3>Sub-levels</h3><p>None yet. A sub-level is a better version inside this level, named after the bird that rules its time. I will add them when I name them.</p></div>
-<p class="small"><a href="#levels">Back to all levels</a></p>
 </div>
 </section>
 
@@ -362,12 +350,9 @@ print(uno.answer("What is the capital of France?"))   # plain Qwen answers</pre>
 <footer class="footer">
   <div class="wrap">
     <p>© 2026 Ahmed H. Rashed · ADLSCA research project</p>
-<p class="music-note">About the music: the background theme is Gemini's musical adaptation of ADLSCA, an AI's idea of what this project sounds like. It is not part of the research. You can turn it off with the button at the bottom-left.</p>
   </div>
 </footer>
 
-<audio id="bgm" src="assets/main_theme.mp3" preload="auto" loop></audio>
-<button id="bgm-btn" type="button" aria-pressed="false" title="Background music: Gemini's adaptation of ADLSCA" aria-label="Toggle background music"><span class="ic" aria-hidden="true">&#9834;</span><span class="lbl">Music on</span></button>
-<script src="script.js?v=22"></script>
+<script src="script.js?v=23"></script>
 </body>
 </html>

@@ -152,7 +152,7 @@ pdf: "reports/ADLSCA_Uno_v1.2_Technical_Report.pdf",
     numbers: [
       "v4.9.2 adapter in the v4.9.3 held-out comparison: 0.697 overall, 0.667 after return",
     ],
-    pdf: null,
+    pdf: "reports/ADLSCA_v4.8-v4.9.2_Technical_Report.pdf",
   },
   {
     version: "v4.6",
@@ -162,7 +162,7 @@ pdf: "reports/ADLSCA_Uno_v1.2_Technical_Report.pdf",
     numbers: [
       "v4.6 snapshots in the v4.9.3 held-out comparison: 0.833 overall, 0.411 after return",
     ],
-    pdf: null,
+    pdf: "reports/ADLSCA_v4.6_Technical_Report.pdf",
   },
   {
     version: "v2.2",

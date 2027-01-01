@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uno · ADLSCA · Ahmed H. Rashed</title>
   <meta name="description" content="Uno: a self-organising memory bank that sits on top of a language model, from my ADLSCA research project. By Ahmed H. Rashed.">
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 
@@ -18,7 +18,7 @@
       <a href="#uno">First Light</a>
       <a href="#dawn">Dawn</a>
 <a href="#daybreak">DayBreak</a>
-<a href="#canary">Canary Mini</a>
+<a href="canary.html">Canary Mini</a>
 <a href="#timeline">Timeline</a>
       <a href="#code">Code</a>
     </nav>
@@ -298,59 +298,15 @@
 </div>
 </section>
 
-<!-- CANARY MINI: a separate project -->
-<section id="canary" class="section">
+<!-- CANARY MINI: a separate project, on its own page -->
+<section id="canary" class="section alt">
 <div class="wrap narrow">
-<p class="eyebrow">A separate project</p>
+<p class="eyebrow">Another project</p>
 <h2 class="big">Canary Mini and Focus</h2>
-<p class="lead">Canary Mini is not part of Uno or the levels above. It is a different project of mine: a prototype that watches people, forklifts and cranes in a factory, works out who is about to get hurt, and raises an alarm first. Its core is <strong>Focus</strong>, a danger equation with seven weights. Technical report, 2 January 2027, prototype stage.</p>
-
-<div class="facts">
-<p><strong>What this does not show.</strong></p>
-<ul>
-<li>Every number comes from <strong>simulators I wrote for this project</strong>, with guessed accident patterns, sensor errors and human behaviour. Nothing has been run on real video or a real machine.</li>
-<li><strong>Canary Mini is not ready to protect anyone</strong> and must never replace guards, lockoff or supervision.</li>
-</ul>
-</div>
-
-<div class="stats four">
-<div class="stat"><span class="num">40%</span><span class="lbl">Moving accidents warned 1 second or more ahead, at the setting reported</span></div>
-<div class="stat"><span class="num">72 → 24</span><span class="lbl">False alarms an hour in new factories, after learning from one shift</span></div>
-<div class="stat"><span class="num">1.6 s</span><span class="lbl">To learn a new site, on two CPU cores</span></div>
-<div class="stat"><span class="num">0</span><span class="lbl">Real cameras tested so far</span></div>
-</div>
-
-<div class="card">
-<h3>How it works</h3>
-<ol class="steps">
-<li><strong>Tracks.</strong> Positions and speeds of people and vehicles, 5 looks a second (simulated).</li>
-<li><strong>Focus.</strong> Scores how dangerous each thing nearby is to each person, right now, from 7 weights learned on 20,000 simulated scenes. It plays their relative motion forward in a straight line and finds the closest they will get.</li>
-<li><strong>Filters.</strong> Look at the last 2 seconds and ask whether it looks like an accident coming (7,755 weights).</li>
-<li><strong>Site memory.</strong> Learns what is normal at one site from one normal shift (about 47 KB), which cuts false alarms.</li>
-<li><strong>Alarm.</strong> Two risky looks in a row warn the worker and the supervisor.</li>
-</ol>
-<p class="small muted">A separate part, Steps, learns “A always comes before B” rules from correct machine runs and checks live work against them. Stopping a real machine is a design only.</p>
-</div>
-
-<div class="card">
-<h3>Where ADLSCA fits</h3>
-<p>The ADLSCA slot bank was tested as the false-alarm memory. It reached about 45 false alarms an hour, against 41 for standard k-means with the same number of slots, so it lost on accuracy. It was smaller and faster (0.056 MB instead of 4.75 MB, lookups 18 to 32 times faster), so it is kept for a different job: finding the most similar past incident to explain an alarm, and deleting a single record when asked. The memory bank is tested; the explaining part is not built.</p>
-</div>
-
-<div class="facts">
-<p><strong>Main limits.</strong></p>
-<ul>
-<li><strong>No real data.</strong> The gap between the simulator and a real site is unknown and could be large.</li>
-<li><strong>Too many false alarms.</strong> 24 an hour is about 190 in an 8-hour shift, and people would start to ignore it.</li>
-<li><strong>Most moving accidents get less than 1 second of warning, or none.</strong> At the reported setting that is 60% of them.</li>
-<li><strong>The learning shift is assumed to be safe.</strong> If a site's normal includes bad habits, the memory may learn to accept them. Not yet tested.</li>
-</ul>
-</div>
-
-<p class="small muted">The concept, the Focus idea and the design decisions are mine. The simulators, training code and tests were written and run with Claude, which also drafted this report. No literature search has been done, so I make no claim that the math is new.</p>
+<p>A separate project of mine, not part of Uno or the levels: a prototype that warns people before a workplace accident, built on a seven-weight danger equation called Focus. It is a prototype tested only in simulation. It has its own page and report.</p>
 <div class="pdf-actions">
-<a class="btn primary" href="reports/Canary_Mini_Technical_Report.pdf" target="_blank" rel="noopener">Read the Canary Mini report</a>
-<a class="btn" href="reports/Canary_Mini_Technical_Report.pdf" download>Download PDF</a>
+<a class="btn primary" href="canary.html">Open the Canary Mini page</a>
+<a class="btn" href="reports/Canary_Mini_Technical_Report.pdf" target="_blank" rel="noopener">Read the report</a>
 </div>
 </div>
 </section>

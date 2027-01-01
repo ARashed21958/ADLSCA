@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canary Mini and Focus · Ahmed H. Rashed</title>
+<meta name="description" content="Canary Mini: a prototype that warns people before a workplace accident, and the Focus danger equation it is built on. A separate project by Ahmed H. Rashed. All results are from simulation.">
+<link rel="stylesheet" href="style.css?v=26">
+</head>
+<body class="canary-page">
+
+<header class="topbar">
+<div class="wrap topbar-inner">
+<a href="index.html" class="brand">ADLSCA · Uno</a>
+<nav aria-label="Sections">
+<a href="#what">What it does</a>
+<a href="#how">How it works</a>
+<a href="#limits">Limits</a>
+<a href="#report">Report</a>
+<a href="index.html">Back to Uno</a>
+</nav>
+</div>
+</header>
+
+<main id="top">
+
+<section class="cn-hero">
+<div class="wrap">
+<svg class="cn-bird" viewBox="0 0 140 100" aria-hidden="true"><ellipse cx="62" cy="58" rx="40" ry="26" fill="#f2c14e"/><circle cx="98" cy="40" r="17" fill="#f2c14e"/><path d="M113 38 L130 43 L113 48Z" fill="#e0862b"/><circle cx="103" cy="36" r="2.6" fill="#14284b"/><path d="M34 50 C48 40 66 42 76 56 C62 68 44 68 34 50Z" fill="#dca12a"/><path d="M24 62 L2 52 L8 68 L0 80 L26 70Z" fill="#dca12a"/><path d="M56 82 L54 96 M68 82 L68 96" stroke="#e0862b" stroke-width="3" stroke-linecap="round"/></svg>
+<p class="eyebrow">A separate project</p>
+<h1>Canary Mini and Focus</h1>
+<p class="lead">A prototype that watches people, forklifts and cranes in a factory, works out who is about to get hurt, and raises an alarm first, plus the seven-weight danger equation it is built on. Technical report, 2 January 2027. Prototype stage, all results from simulation.</p>
+<p class="cn-cta"><a class="btn primary" href="#report">Read the report</a> <a class="btn" href="index.html">Back to Uno</a></p>
+</div>
+</section>
+
+<section id="what" class="section">
+<div class="wrap narrow">
+<p class="eyebrow">What it does</p>
+<h2 class="big">Warn first, then explain why</h2>
+<p class="lead">Canary Mini is not part of Uno or its levels. It covers four dangers: people in the path of vehicles, open panels or guards, forklift problems, and work done out of order or without permission. When it is unsure it tells the supervisor about a possible threat. When danger is clear it warns the worker and the supervisor together.</p>
+
+<div class="facts">
+<p><strong>What this does not show.</strong></p>
+<ul>
+<li>Every number comes from <strong>simulators I wrote for this project</strong>, with guessed accident patterns, sensor errors and human behaviour. Nothing has been run on real video or a real machine.</li>
+<li><strong>Canary Mini is not ready to protect anyone</strong> and must never replace guards, lockoff or supervision.</li>
+</ul>
+</div>
+
+<div class="stats four">
+<div class="stat"><span class="num">40%</span><span class="lbl">Moving accidents warned 1 second or more ahead, at the setting reported</span></div>
+<div class="stat"><span class="num">72 → 24</span><span class="lbl">False alarms an hour in new factories, after learning from one shift</span></div>
+<div class="stat"><span class="num">1.6 s</span><span class="lbl">To learn a new site, on two CPU cores</span></div>
+<div class="stat"><span class="num">0</span><span class="lbl">Real cameras tested so far</span></div>
+</div>
+<p class="small muted">In two simulated factories it had never seen, the full system warned at least one second early for 40% of moving accidents, with about 24 false alarms an hour across the floor. Without the site memory it raised about 72 for the same warning rate.</p>
+</div>
+</section>
+
+<section id="how" class="section cn-alt">
+<div class="wrap narrow">
+<p class="eyebrow">How it works</p>
+<h2 class="big">Focus, two small filters, and a site memory</h2>
+<ol class="steps">
+<li><strong>Tracks.</strong> Positions and speeds of people and vehicles, 5 looks a second (simulated).</li>
+<li><strong>Focus.</strong> Scores how dangerous each thing nearby is to each person, right now, using 7 weights learned on 20,000 simulated scenes. It plays their relative motion forward in a straight line and finds the closest they will get. Attention shares out 100% between everything it sees; Focus gives each thing its own score, so two forklifts can both be fully dangerous and an empty room can score zero.</li>
+<li><strong>Filters.</strong> Look at the last 2 seconds and ask whether it looks like an accident coming (7,755 weights).</li>
+<li><strong>Site memory.</strong> Learns what is normal at one site from one normal shift (about 47 KB), which cuts false alarms.</li>
+<li><strong>Alarm.</strong> Two risky looks in a row warn the worker and the supervisor.</li>
+</ol>
+<p class="small muted">A separate part, Steps, learns rules of the form “A always comes before B” from correct machine runs and checks live work against them. Stopping a real machine is a design only. Canary may stop a machine but never start one.</p>
+
+<div class="card">
+<h3>Where ADLSCA fits</h3>
+<p>The ADLSCA slot bank was tested as the false-alarm memory. It reached about 45 false alarms an hour, against 41 for standard k-means with the same number of slots, so it lost on accuracy. It was smaller and faster (0.056 MB instead of 4.75 MB, lookups 18 to 32 times faster), so it is kept for a different job: finding the most similar past incident to explain an alarm, and deleting a single record when asked. The memory bank is tested; the explaining part is not built.</p>
+</div>
+<p class="small muted">The parts of Focus are standard: closest approach, sigmoid gates and root-sum-of-squares. No literature search has been done, so I make no claim that the math is new.</p>
+</div>
+</section>
+
+<section id="limits" class="section">
+<div class="wrap narrow">
+<p class="eyebrow">Limits</p>
+<h2 class="big">What is still missing</h2>
+<div class="facts">
+<ul>
+<li><strong>No real data.</strong> The gap between the simulator and a real site is unknown and could be large.</li>
+<li><strong>Too many false alarms.</strong> 24 an hour is about 190 in an 8-hour shift, and people would start to ignore it.</li>
+<li><strong>Most moving accidents get less than 1 second of warning, or none.</strong> At the reported setting that is 60% of them.</li>
+<li><strong>The learning shift is assumed to be safe.</strong> If a site's normal includes bad habits, the memory may learn to accept them. Not yet tested.</li>
+<li><strong>No real video yet.</strong> Finding people and vehicles in real video is not started, and stopping real machines is a design only.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="report" class="section cn-alt">
+<div class="wrap narrow">
+<p class="eyebrow">Report</p>
+<h2 class="big">The technical report</h2>
+<p>The full report has the Focus equation and its worked example, the filter and site-memory tests, the machine Steps test, the camera calibration results, and what I plan to test next.</p>
+<div class="pdf-actions">
+<a class="btn primary" href="reports/Canary_Mini_Technical_Report.pdf" target="_blank" rel="noopener">Read the Canary Mini report</a>
+<a class="btn" href="reports/Canary_Mini_Technical_Report.pdf" download>Download PDF</a>
+</div>
+<div class="ai-note">
+<p><strong>A note on how this was made.</strong> The concept, the Focus idea and the design decisions are mine. The simulators, training code and tests were written and run with Claude, which also drafted this report. An AI assistant also designed this website.</p>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer class="footer">
+<div class="wrap">
+<p>© 2027 Ahmed H. Rashed · Canary Mini is a separate project from ADLSCA · <a href="index.html">Back to Uno</a></p>
+</div>
+</footer>
+
+</body>
+</html>

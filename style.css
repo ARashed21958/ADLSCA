@@ -414,3 +414,28 @@ details.more-tests[open]>summary,details.table-toggle[open]>summary{margin-botto
 .real-code p{margin:0 0 8px;color:#fff}
 .real-code strong{font-size:1.25rem;line-height:1.35;display:block;margin-bottom:6px}
 .real-code .small{font-size:.85rem;opacity:.8;margin-bottom:0}
+
+
+/* ===== Canary Mini page: night sky turning to canary-gold dawn ===== */
+.canary-page{background:#fff}
+.canary-page .cn-hero{position:relative;overflow:hidden;color:#fff;padding:84px 0 150px;background:linear-gradient(180deg,#060f26 0%,#0f2a55 48%,#1d4a85 72%,#e7b04a 118%)}
+.canary-page .cn-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff)}
+.canary-page .cn-hero .wrap{position:relative;z-index:1;max-width:820px}
+.canary-page .cn-hero h1{color:#fff;margin:.2em 0 .4em}
+.canary-page .cn-hero .eyebrow{color:#f2c14e}
+.canary-page .cn-hero .lead{color:rgba(255,255,255,.88)}
+.canary-page .cn-bird{width:110px;height:auto;display:block;margin:0 0 18px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));animation:cnfloat 5s ease-in-out infinite}
+@keyframes cnfloat{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.canary-page .cn-bird{animation:none}}
+.canary-page .cn-cta{margin:26px 0 0;display:flex;gap:10px;flex-wrap:wrap}
+.canary-page .cn-hero .btn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.canary-page .cn-hero .btn.primary{background:#f2c14e;color:#14284b;border-color:#f2c14e}
+.canary-page .eyebrow{color:#a8700b}
+.canary-page .cn-alt{background:linear-gradient(180deg,#fffaf0,#fff3d6)}
+.canary-page .stat .num{color:#a8700b}
+.canary-page .stat{border-top:3px solid #f2c14e}
+.canary-page .facts{border-left:4px solid #f2c14e;background:#fffaf0}
+.canary-page .steps li::marker{color:#a8700b}
+.canary-page .btn.primary{background:#14284b;color:#fff;border:2px solid #f2c14e}
+.canary-page .cn-hero .btn.primary{background:#f2c14e;color:#14284b}
+.canary-page .footer a{color:inherit;text-decoration:underline}

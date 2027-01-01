@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Uno · ADLSCA · Ahmed H. Rashed</title>
   <meta name="description" content="Uno: a self-organising memory bank that sits on top of a language model, from my ADLSCA research project. By Ahmed H. Rashed.">
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 
@@ -312,7 +312,12 @@
     <div class="wrap narrow">
       <p class="eyebrow">Code</p>
       <h2 class="big">The code</h2>
-      <div class="ai-note">
+      <div class="real-code">
+<p class="rc-badge">The actual code</p>
+<p><strong>The code on this site is the actual code.</strong> These are the real files behind the First Light and Nightingale results on this page, copied straight from my project folder. Nothing here is a mock-up, a simplified demo, or rewritten for the website.</p>
+<p class="small">What is not included: the benchmark and chat-test scripts and their data (see the note at the end of this section).</p>
+</div>
+<div class="ai-note">
         <p><strong>A note on how the code was written.</strong> The idea and the design are mine, and I wrote the main encoder and the bank's routing. An AI assistant helped write other parts of the code, including the Qwen connection, the math that joins the two keys, and the save and load functions. It also wrote the test scripts and helped with testing, the documentation and this website. I decided which versions to keep.</p>
       </div>
       <p>The code is in two folders: <code>code/uno</code> is the Nightingale (v1.3.2, the latest) and <code>code/first_light</code> is First Light (v1.3). Each is three Python files, two data files and a README. They find each other by their own location, so they work from any folder. It needs a GPU, about 2 GB.</p>

@@ -408,3 +408,9 @@ details.more-tests[open]>summary,details.table-toggle[open]>summary{margin-botto
 @media (prefers-reduced-motion:reduce){#bgm-btn.on .ic{animation:none}}
 
 .footer .music-note{max-width:640px;margin:10px auto 0;font-size:.8rem;opacity:.7;line-height:1.5}
+
+.real-code{position:relative;margin:0 0 26px;padding:22px 24px 20px;border-radius:14px;background:linear-gradient(135deg,#0f2a52,#14396f);color:#fff;border:2px solid #f2c14e;box-shadow:0 10px 30px rgba(15,42,82,.28)}
+.real-code .rc-badge{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:999px;background:#f2c14e;color:#14284b;font:800 .78rem/1 var(--sans,system-ui);letter-spacing:.08em;text-transform:uppercase}
+.real-code p{margin:0 0 8px;color:#fff}
+.real-code strong{font-size:1.25rem;line-height:1.35;display:block;margin-bottom:6px}
+.real-code .small{font-size:.85rem;opacity:.8;margin-bottom:0}
